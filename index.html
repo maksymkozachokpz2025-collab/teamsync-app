@@ -121,7 +121,6 @@
     .day-chip-default { background-color: #23262C; color: #F5F7FA; }
     .day-chip-default:hover { background-color: #343840; }
 
-    /* Перемикач (Toggle Switch) */
     .toggle-track {
       width: 46px;
       height: 26px;
@@ -132,9 +131,7 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-    .toggle-track.active {
-      background-color: #29B6FF;
-    }
+    .toggle-track.active { background-color: #29B6FF; }
     .toggle-thumb {
       width: 20px;
       height: 20px;
@@ -145,9 +142,7 @@
       left: 3px;
       transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .toggle-track.active .toggle-thumb {
-      transform: translateX(20px);
-    }
+    .toggle-track.active .toggle-thumb { transform: translateX(20px); }
 
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
@@ -176,7 +171,7 @@
     <div class="relative flex-1 overflow-hidden">
 
       <!-- =========================================================
-           1. ЕКРАН АВТОРИЗАЦІЇ
+           1. ЕКРАН АВТОРИЗАЦІЇ (без автозаповнення)
            ========================================================= -->
       <section id="screen-login" class="screen screen-active px-4 pt-8 pb-8 flex flex-col justify-between">
         <div>
@@ -195,9 +190,9 @@
               <svg class="w-5 h-5 text-neutral400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
               </svg>
-              <input id="login-email" type="email" value="oleks@teamsync.ua" oninput="clearLoginError()" placeholder="Електронна пошта" class="w-full bg-transparent text-body text-neutral100 placeholder-neutral400 focus:outline-none" />
+              <input id="login-email" type="email" value="" autocomplete="off" oninput="clearLoginError()" placeholder="Електронна пошта" class="w-full bg-transparent text-body text-neutral100 placeholder-neutral400 focus:outline-none" />
             </div>
-            <p id="login-error" class="hidden text-caption text-error500 mt-1.5">Невірний формат пошти</p>
+            <p id="login-error" class="hidden text-caption text-error500 mt-1.5">Введіть коректну електронну пошту</p>
           </div>
 
           <div class="mb-2">
@@ -206,7 +201,7 @@
                 <rect x="4" y="11" width="16" height="9" rx="2"/>
                 <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4"/>
               </svg>
-              <input id="login-password" type="password" value="handball2026" oninput="clearLoginError()" placeholder="Пароль" class="w-full bg-transparent text-body text-neutral100 placeholder-neutral400 focus:outline-none" />
+              <input id="login-password" type="password" value="" autocomplete="new-password" oninput="clearLoginError()" placeholder="Пароль" class="w-full bg-transparent text-body text-neutral100 placeholder-neutral400 focus:outline-none" />
               <button type="button" onclick="togglePasswordVisibility()" class="text-neutral400 hover:text-neutral100 focus:outline-none shrink-0" aria-label="Показати пароль">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
@@ -214,7 +209,7 @@
                 </svg>
               </button>
             </div>
-            <p id="login-pass-error" class="hidden text-caption text-error500 mt-1.5">Невірний пароль</p>
+            <p id="login-pass-error" class="hidden text-caption text-error500 mt-1.5">Пароль має містити мінімум 4 символи</p>
           </div>
 
           <div class="flex justify-end mb-5">
@@ -235,7 +230,7 @@
       </section>
 
       <!-- =========================================================
-           2. ЕКРАН РОЗКЛАДУ
+           2. ЕКРАН РОЗКЛАДУ (реальний час і календар)
            ========================================================= -->
       <section id="screen-schedule" class="screen screen-hidden-right px-4 pt-4 pb-24">
         <div class="h-14 flex items-center justify-between mb-3">
@@ -248,44 +243,15 @@
         </div>
 
         <div class="flex items-center justify-between text-caption text-neutral400 mb-2.5">
-          <span class="font-medium text-neutral100">Жовтень 2026</span>
-          <span>Цей тиждень</span>
+          <span id="schedule-month-year" class="font-medium text-neutral100"></span>
+          <span id="live-clock" class="text-primary500 font-medium"></span>
         </div>
 
-        <div class="grid grid-cols-7 gap-1.5 mb-5" id="date-chips">
-          <button onclick="selectDay(19)" data-day="19" class="day-chip h-16 rounded-xl bg-primary500 text-neutral900 flex flex-col items-center justify-center font-semibold">
-            <span class="text-caption font-medium">Пн</span>
-            <span class="text-h4 font-bold mt-0.5">19</span>
-          </button>
-          <button onclick="selectDay(20)" data-day="20" class="day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center">
-            <span class="text-caption text-neutral400">Вт</span>
-            <span class="text-h4 font-bold mt-0.5">20</span>
-          </button>
-          <button onclick="selectDay(21)" data-day="21" class="day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center">
-            <span class="text-caption text-neutral400">Ср</span>
-            <span class="text-h4 font-bold mt-0.5">21</span>
-          </button>
-          <button onclick="selectDay(22)" data-day="22" class="day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center">
-            <span class="text-caption text-neutral400">Чт</span>
-            <span class="text-h4 font-bold mt-0.5">22</span>
-          </button>
-          <button onclick="selectDay(23)" data-day="23" class="day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center">
-            <span class="text-caption text-neutral400">Пт</span>
-            <span class="text-h4 font-bold mt-0.5">23</span>
-          </button>
-          <button onclick="selectDay(24)" data-day="24" class="day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center">
-            <span class="text-caption text-neutral400">Сб</span>
-            <span class="text-h4 font-bold mt-0.5">24</span>
-          </button>
-          <button onclick="selectDay(25)" data-day="25" class="day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center">
-            <span class="text-caption text-neutral400">Нд</span>
-            <span class="text-h4 font-bold mt-0.5">25</span>
-          </button>
-        </div>
+        <div class="grid grid-cols-7 gap-1.5 mb-5" id="date-chips"></div>
 
         <div class="flex items-center justify-between mb-3">
-          <h2 id="schedule-day-title" class="text-body font-semibold text-neutral100">Понеділок, 19 жовтня</h2>
-          <span id="schedule-events-count" class="text-caption text-neutral400">2 події</span>
+          <h2 id="schedule-day-title" class="text-body font-semibold text-neutral100"></h2>
+          <span id="schedule-events-count" class="text-caption text-neutral400"></span>
         </div>
 
         <div id="schedule-cards" class="space-y-3.5"></div>
@@ -299,8 +265,8 @@
           </div>
           <h3 class="text-body font-semibold text-neutral100">День відновлення</h3>
           <p class="text-caption text-neutral400 mt-1 mb-4">На вибрану дату командних тренувань немає. Відпочивай перед наступною грою!</p>
-          <button onclick="selectDay(19)" class="btn-primary h-[42px] px-4 rounded-[10px] text-caption font-semibold">
-            Повернутися до Пн 19
+          <button onclick="goToNearestTraining()" class="btn-primary h-[42px] px-4 rounded-[10px] text-caption font-semibold">
+            Перейти до найближчого тренування
           </button>
         </div>
       </section>
@@ -319,7 +285,7 @@
             <span class="text-h3 font-bold text-neutral100">Тренування</span>
           </div>
 
-          <p id="details-date-tag" class="text-caption font-semibold text-primary500 uppercase tracking-[1px]">ПОНЕДІЛОК, 19 ЖОВТНЯ</p>
+          <p id="details-date-tag" class="text-caption font-semibold text-primary500 uppercase tracking-[1px]"></p>
           <h1 id="details-title" class="text-h1 text-neutral100 mt-1">Силова підготовка</h1>
           <div class="flex items-center gap-2 text-body text-neutral100 mt-2 mb-5">
             <svg class="w-4 h-4 text-primary500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -704,20 +670,41 @@
       { name: 'Павло', initials: 'ПЗ', pos: 'Правий крайній', num: 21 }
     ];
 
-    const dayTitles = {
-      19: 'Понеділок, 19 жовтня',
-      20: 'Вівторок, 20 жовтня',
-      21: 'Середа, 21 жовтня',
-      22: 'Четвер, 22 жовтня',
-      23: 'Пʼятниця, 23 жовтня',
-      24: 'Субота, 24 жовтня',
-      25: 'Неділя, 25 жовтня'
-    };
+    const SHORT_DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+    const FULL_DAYS = ['Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота', 'Неділя'];
+    const MONTHS_NOM = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
+    const MONTHS_GEN = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+
+    function buildCurrentWeek() {
+      const now = new Date();
+      const dow = now.getDay();
+      const diffToMonday = dow === 0 ? -6 : 1 - dow;
+      const monday = new Date(now);
+      monday.setDate(now.getDate() + diffToMonday);
+
+      return Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        return {
+          index: i,
+          shortName: SHORT_DAYS[i],
+          fullName: FULL_DAYS[i],
+          dateNum: d.getDate(),
+          monthNom: MONTHS_NOM[d.getMonth()],
+          monthGen: MONTHS_GEN[d.getMonth()],
+          year: d.getFullYear(),
+          isToday: d.toDateString() === now.toDateString(),
+          fullTitle: `${FULL_DAYS[i]}, ${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`
+        };
+      });
+    }
+
+    let weekDays = buildCurrentWeek();
 
     const trainingData = {
-      19: [
+      0: [
         {
-          id: '19-1',
+          id: 'mon-1',
           time: '19:00',
           fullTime: '19:00 - 20:30',
           tag: 'КОМАНДНЕ ТРЕНУВАННЯ',
@@ -731,7 +718,7 @@
           reason: ''
         },
         {
-          id: '19-2',
+          id: 'mon-2',
           time: '20:30',
           fullTime: '20:30 - 22:00',
           tag: 'ВЕЧІРНЄ ТРЕНУВАННЯ',
@@ -745,10 +732,10 @@
           reason: ''
         }
       ],
-      20: [],
-      21: [
+      1: [],
+      2: [
         {
-          id: '21-1',
+          id: 'wed-1',
           time: '18:00',
           fullTime: '18:00 - 19:30',
           tag: 'КОМАНДНЕ ТРЕНУВАННЯ',
@@ -762,10 +749,10 @@
           reason: ''
         }
       ],
-      22: [],
-      23: [
+      3: [],
+      4: [
         {
-          id: '23-1',
+          id: 'fri-1',
           time: '19:00',
           fullTime: '19:00 - 20:30',
           tag: 'ВЕЧІРНЄ ТРЕНУВАННЯ',
@@ -779,19 +766,37 @@
           reason: ''
         }
       ],
-      24: [],
-      25: []
+      5: [],
+      6: []
     };
 
     let currentScreen = 'login';
-    let currentDay = 19;
-    let currentEventId = '19-1';
+    let currentDay = weekDays.findIndex(d => d.isToday);
+    if (currentDay === -1) currentDay = 0;
+    let currentEventId = 'mon-1';
     let lastUndoState = null;
     let toastTimer = null;
     const screens = ['login', 'schedule', 'details', 'team', 'profile', 'notifications', 'settings'];
 
     function haptic(ms = 12) {
       if (appSettings.haptic && navigator.vibrate) navigator.vibrate(ms);
+    }
+
+    function updateLiveClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+      const clockEl = document.getElementById('live-clock');
+      if (clockEl) clockEl.textContent = `Сьогодні · ${timeStr}`;
+    }
+
+    function goToNearestTraining() {
+      for (let i = currentDay + 1; i < 7; i++) {
+        if ((trainingData[i] || []).length > 0) {
+          selectDay(i);
+          return;
+        }
+      }
+      selectDay(0);
     }
 
     function pluralPlayers(n) {
@@ -981,27 +986,41 @@
       }, 350);
     }
 
-    function selectDay(day) {
+    function selectDay(dayIndex) {
       haptic(8);
-      currentDay = day;
-      renderScheduleDay(day);
+      currentDay = dayIndex;
+      renderScheduleDay(dayIndex);
     }
 
-    function renderScheduleDay(day) {
-      document.querySelectorAll('.day-chip').forEach(chip => {
-        const chipDay = Number(chip.dataset.day);
-        const isSelected = chipDay === day;
-        chip.className = isSelected
-          ? 'day-chip h-16 rounded-xl bg-primary500 text-neutral900 flex flex-col items-center justify-center font-semibold'
-          : 'day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center';
-        const labelSpan = chip.querySelector('span:first-child');
-        if (labelSpan) {
-          labelSpan.className = isSelected ? 'text-caption font-medium text-neutral900' : 'text-caption text-neutral400';
-        }
-      });
+    function renderScheduleDay(dayIndex) {
+      const activeDay = weekDays[dayIndex];
+      document.getElementById('schedule-month-year').textContent = `${activeDay.monthNom} ${activeDay.year}`;
 
-      document.getElementById('schedule-day-title').textContent = dayTitles[day];
-      const events = trainingData[day] || [];
+      const chipsContainer = document.getElementById('date-chips');
+      chipsContainer.innerHTML = weekDays.map(d => {
+        const isSelected = d.index === dayIndex;
+        const chipClass = isSelected
+          ? 'day-chip h-16 rounded-xl bg-primary500 text-neutral900 flex flex-col items-center justify-center font-semibold relative'
+          : 'day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center relative';
+        const labelClass = isSelected ? 'text-caption font-medium text-neutral900' : 'text-caption text-neutral400';
+        const todayDot = d.isToday
+          ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-neutral900' : 'bg-primary500'} absolute bottom-1.5"></span>`
+          : '';
+
+        return `
+          <button onclick="selectDay(${d.index})" class="${chipClass}">
+            <span class="${labelClass}">${d.shortName}</span>
+            <span class="text-h4 font-bold mt-0.5">${d.dateNum}</span>
+            ${todayDot}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('schedule-day-title').textContent = activeDay.isToday
+        ? `Сьогодні, ${activeDay.dateNum} ${activeDay.monthGen}`
+        : activeDay.fullTitle;
+
+      const events = trainingData[dayIndex] || [];
       const cardsContainer = document.getElementById('schedule-cards');
       const emptyState = document.getElementById('schedule-empty');
       const countEl = document.getElementById('schedule-events-count');
@@ -1099,7 +1118,7 @@
       if (!found) return;
       const { event: ev, day } = found;
 
-      document.getElementById('details-date-tag').textContent = dayTitles[day].toUpperCase();
+      document.getElementById('details-date-tag').textContent = weekDays[day].fullTitle.toUpperCase();
       document.getElementById('details-title').textContent = ev.detailsTitle || ev.title;
       document.getElementById('details-time').textContent = ev.fullTime;
       document.getElementById('details-place').textContent = ev.place;
@@ -1193,9 +1212,7 @@
 
       recalculateStats();
       renderScheduleDay(day);
-      if (currentScreen === 'details') {
-        renderDetailsScreen();
-      }
+      if (currentScreen === 'details') renderDetailsScreen();
       showToast('Запис скасовано', 'info', false);
     }
 
@@ -1268,6 +1285,7 @@
     }
 
     function logout() {
+      document.getElementById('login-password').value = '';
       showScreen('login', 'back');
       showToast('Ви вийшли з акаунту', 'info');
     }
@@ -1299,7 +1317,9 @@
     }
 
     renderPlayers();
-    renderScheduleDay(19);
+    renderScheduleDay(currentDay);
+    updateLiveClock();
+    setInterval(updateLiveClock, 10000);
   </script>
 </body>
 </html>
