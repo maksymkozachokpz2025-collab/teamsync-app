@@ -121,6 +121,34 @@
     .day-chip-default { background-color: #23262C; color: #F5F7FA; }
     .day-chip-default:hover { background-color: #343840; }
 
+    /* Перемикач (Toggle Switch) */
+    .toggle-track {
+      width: 46px;
+      height: 26px;
+      border-radius: 9999px;
+      background-color: #343840;
+      position: relative;
+      transition: background-color 200ms ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .toggle-track.active {
+      background-color: #29B6FF;
+    }
+    .toggle-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: #F5F7FA;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toggle-track.active .toggle-thumb {
+      transform: translateX(20px);
+    }
+
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
       25% { transform: translateX(-6px); }
@@ -147,7 +175,9 @@
 
     <div class="relative flex-1 overflow-hidden">
 
-      <!-- 1. ЕКРАН АВТОРИЗАЦІЇ -->
+      <!-- =========================================================
+           1. ЕКРАН АВТОРИЗАЦІЇ
+           ========================================================= -->
       <section id="screen-login" class="screen screen-active px-4 pt-8 pb-8 flex flex-col justify-between">
         <div>
           <div class="w-14 h-14 rounded-2xl bg-primary500 flex items-center justify-center text-neutral900 mb-5 shadow-lg shadow-primary500/20">
@@ -204,7 +234,9 @@
         </div>
       </section>
 
-      <!-- 2. ЕКРАН РОЗКЛАДУ -->
+      <!-- =========================================================
+           2. ЕКРАН РОЗКЛАДУ
+           ========================================================= -->
       <section id="screen-schedule" class="screen screen-hidden-right px-4 pt-4 pb-24">
         <div class="h-14 flex items-center justify-between mb-3">
           <h1 class="text-[28px] leading-8 font-bold text-neutral100">Розклад</h1>
@@ -273,7 +305,9 @@
         </div>
       </section>
 
-      <!-- 3. ЕКРАН ДЕТАЛЕЙ ТРЕНУВАННЯ -->
+      <!-- =========================================================
+           3. ЕКРАН ДЕТАЛЕЙ ТРЕНУВАННЯ
+           ========================================================= -->
       <section id="screen-details" class="screen screen-hidden-right px-4 pt-4 pb-8 flex flex-col justify-between">
         <div>
           <div class="h-14 flex items-center gap-3 mb-3">
@@ -358,7 +392,6 @@
           </div>
         </div>
 
-        <!-- Розділені дії (P3): Підтвердити / Скасувати запис / Повідомити про пропуск -->
         <div class="pt-2 flex flex-col items-center gap-2">
           <button id="btn-confirm-attendance" onclick="confirmAttendanceFromDetails()" class="btn-primary w-full h-12 rounded-xl text-body flex items-center justify-center gap-2">
             <span id="btn-confirm-text">✓ Буду</span>
@@ -372,7 +405,9 @@
         </div>
       </section>
 
-      <!-- 4. ЕКРАН КОМАНДИ (P4: виправлено імена гравців та додано тренера) -->
+      <!-- =========================================================
+           4. ЕКРАН КОМАНДИ (Тренер + 18 гравців)
+           ========================================================= -->
       <section id="screen-team" class="screen screen-hidden-right px-4 pt-4 pb-24">
         <div class="h-14 flex items-center mb-2">
           <h1 class="text-[28px] leading-8 font-bold text-neutral100">Команда</h1>
@@ -383,7 +418,7 @@
             <svg class="w-4 h-4 text-neutral400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
             </svg>
-            <input id="team-search" oninput="filterPlayers()" type="text" placeholder="Пошук гравця" class="w-full bg-transparent text-body-s text-neutral100 placeholder-neutral400 focus:outline-none" />
+            <input id="team-search" oninput="filterPlayers()" type="text" placeholder="Пошук гравця за ім'ям чи позицією" class="w-full bg-transparent text-body-s text-neutral100 placeholder-neutral400 focus:outline-none" />
           </div>
           <p id="team-search-empty" class="hidden text-caption text-neutral400 mt-1.5">Гравців не знайдено</p>
         </div>
@@ -400,9 +435,8 @@
           </div>
         </div>
 
-        <!-- Тренерський штаб -->
         <div class="mb-4">
-          <span class="text-caption font-semibold uppercase tracking-wider text-neutral400">Тренер</span>
+          <span class="text-caption font-semibold uppercase tracking-wider text-neutral400">Тренерський штаб</span>
           <div onclick="showToast('Андрій Коваль · Головний тренер', 'info')" class="mt-1.5 h-16 bg-neutral800/70 border border-neutral700/60 flex items-center justify-between cursor-pointer hover:bg-neutral800 px-3 rounded-xl transition">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-full bg-warning500/20 text-warning500 font-bold text-body-s flex items-center justify-center shrink-0">АК</div>
@@ -417,57 +451,15 @@
 
         <div class="flex items-center justify-between mb-2">
           <span class="text-body font-semibold text-neutral100">Гравці</span>
-          <span id="team-count" class="text-caption text-neutral400">4 гравці</span>
+          <span id="team-count" class="text-caption text-neutral400">18 гравців</span>
         </div>
 
-        <div id="players-list" class="divide-y divide-neutral700">
-          <div data-name="олександр розігруючий" onclick="showToast('Олександр · №7 · Розігруючий (Ви)', 'info')" class="h-16 flex items-center justify-between cursor-pointer hover:bg-neutral800 active:bg-neutral800 px-2 -mx-2 rounded-xl transition">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-primary500 text-neutral900 font-bold text-body-s flex items-center justify-center shrink-0">ОА</div>
-              <div>
-                <p class="text-body-s font-semibold text-neutral100">Олександр</p>
-                <p class="text-caption text-neutral400">Розігруючий</p>
-              </div>
-            </div>
-            <span class="text-neutral400 text-lg">›</span>
-          </div>
-
-          <div data-name="максим лівий півсередній" onclick="showToast('Максим · №11 · Лівий півсередній', 'info')" class="h-16 flex items-center justify-between cursor-pointer hover:bg-neutral800 active:bg-neutral800 px-2 -mx-2 rounded-xl transition">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-neutral800 border border-neutral700 text-neutral100 font-semibold text-body-s flex items-center justify-center shrink-0">МК</div>
-              <div>
-                <p class="text-body-s font-semibold text-neutral100">Максим</p>
-                <p class="text-caption text-neutral400">Лівий півсередній</p>
-              </div>
-            </div>
-            <span class="text-neutral400 text-lg">›</span>
-          </div>
-
-          <div data-name="артем лінійний" onclick="showToast('Артем · №19 · Лінійний', 'info')" class="h-16 flex items-center justify-between cursor-pointer hover:bg-neutral800 active:bg-neutral800 px-2 -mx-2 rounded-xl transition">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-neutral800 border border-neutral700 text-neutral100 font-semibold text-body-s flex items-center justify-center shrink-0">АЛ</div>
-              <div>
-                <p class="text-body-s font-semibold text-neutral100">Артем</p>
-                <p class="text-caption text-neutral400">Лінійний</p>
-              </div>
-            </div>
-            <span class="text-neutral400 text-lg">›</span>
-          </div>
-
-          <div data-name="дмитро воротар" onclick="showToast('Дмитро · №1 · Воротар', 'info')" class="h-16 flex items-center justify-between cursor-pointer hover:bg-neutral800 active:bg-neutral800 px-2 -mx-2 rounded-xl transition">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-neutral800 border border-neutral700 text-neutral100 font-semibold text-body-s flex items-center justify-center shrink-0">ДВ</div>
-              <div>
-                <p class="text-body-s font-semibold text-neutral100">Дмитро</p>
-                <p class="text-caption text-neutral400">Воротар</p>
-              </div>
-            </div>
-            <span class="text-neutral400 text-lg">›</span>
-          </div>
-        </div>
+        <div id="players-list" class="divide-y divide-neutral700"></div>
       </section>
 
-      <!-- 5. ЕКРАН ПРОФІЛЮ -->
+      <!-- =========================================================
+           5. ЕКРАН ПРОФІЛЮ
+           ========================================================= -->
       <section id="screen-profile" class="screen screen-hidden-right px-4 pt-4 pb-24">
         <div class="h-14 flex items-center mb-3">
           <h1 class="text-[28px] leading-8 font-bold text-neutral100">Профіль</h1>
@@ -478,7 +470,7 @@
             ОА
           </div>
           <h2 class="text-h3 text-neutral100">Олександр</h2>
-          <p class="text-caption text-neutral400 mt-0.5">ГК Хмельницький</p>
+          <p class="text-caption text-neutral400 mt-0.5">ГК Хмельницький · №7 Розігруючий</p>
         </div>
 
         <div class="flex items-center justify-between mb-2.5">
@@ -498,25 +490,25 @@
         </div>
 
         <div class="bg-neutral800 rounded-2xl divide-y divide-neutral700 overflow-hidden">
-          <button onclick="showToast('Push-сповіщення за 1 год до тренування увімкнено', 'info')" class="w-full px-4 py-4 flex items-center justify-between text-body-s text-neutral100 hover:bg-neutral700/50 active:bg-neutral700 transition">
+          <button onclick="showScreen('notifications', 'forward')" class="w-full px-4 py-4 flex items-center justify-between text-body-s text-neutral100 hover:bg-neutral700/50 active:bg-neutral700 transition">
             <span class="flex items-center gap-3">
-              <svg class="w-5 h-5 text-neutral400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <svg class="w-5 h-5 text-primary500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-5-5.9V4a1 1 0 10-2 0v1.1A6 6 0 006 11v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z"/>
               </svg>
               Сповіщення
             </span>
-            <span class="text-neutral400">›</span>
+            <span class="text-neutral400 text-lg">›</span>
           </button>
 
-          <button onclick="showToast('Темна тема активна за замовчуванням', 'info')" class="w-full px-4 py-4 flex items-center justify-between text-body-s text-neutral100 hover:bg-neutral700/50 active:bg-neutral700 transition">
+          <button onclick="showScreen('settings', 'forward')" class="w-full px-4 py-4 flex items-center justify-between text-body-s text-neutral100 hover:bg-neutral700/50 active:bg-neutral700 transition">
             <span class="flex items-center gap-3">
-              <svg class="w-5 h-5 text-neutral400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <svg class="w-5 h-5 text-primary500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="3"/>
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l-.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06-.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
               </svg>
               Налаштування
             </span>
-            <span class="text-neutral400">›</span>
+            <span class="text-neutral400 text-lg">›</span>
           </button>
 
           <button onclick="logout()" class="w-full px-4 py-4 flex items-center gap-3 text-body-s font-medium text-error500 hover:bg-neutral700/50 active:bg-neutral700 transition">
@@ -525,6 +517,128 @@
             </svg>
             Вийти з акаунту
           </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           6. ПІДЕКРАН ПРОФІЛЮ: СПОВІЩЕННЯ
+           ========================================================= -->
+      <section id="screen-notifications" class="screen screen-hidden-right px-4 pt-4 pb-10">
+        <div class="h-14 flex items-center gap-3 mb-4">
+          <button onclick="showScreen('profile', 'back')" class="btn-icon w-10 h-10 rounded-full flex items-center justify-center" aria-label="Назад">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6l-6 6 6 6"/>
+            </svg>
+          </button>
+          <span class="text-h3 font-bold text-neutral100">Сповіщення</span>
+        </div>
+
+        <p class="text-caption font-semibold uppercase tracking-wider text-neutral400 mb-2">Основні</p>
+        <div class="bg-neutral800 rounded-2xl divide-y divide-neutral700 mb-6">
+          <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-body-s font-medium text-neutral100">Push-сповіщення</p>
+              <p class="text-caption text-neutral400">Загальний дозвіл на сповіщення</p>
+            </div>
+            <div id="toggle-push" onclick="toggleSetting('push')" class="toggle-track active"><div class="toggle-thumb"></div></div>
+          </div>
+
+          <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-body-s font-medium text-neutral100">Нагадування про тренування</p>
+              <p class="text-caption text-neutral400">За 1 годину до початку заняття</p>
+            </div>
+            <div id="toggle-reminders" onclick="toggleSetting('reminders')" class="toggle-track active"><div class="toggle-thumb"></div></div>
+          </div>
+
+          <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-body-s font-medium text-neutral100">Повідомлення від тренера</p>
+              <p class="text-caption text-neutral400">Зміни в розкладі та оголошення</p>
+            </div>
+            <div id="toggle-coach" onclick="toggleSetting('coach')" class="toggle-track active"><div class="toggle-thumb"></div></div>
+          </div>
+        </div>
+
+        <p class="text-caption font-semibold uppercase tracking-wider text-neutral400 mb-2">Режим тиші</p>
+        <div class="bg-neutral800 rounded-2xl divide-y divide-neutral700">
+          <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-body-s font-medium text-neutral100">Тихий час</p>
+              <p class="text-caption text-neutral400">Не турбувати вночі</p>
+            </div>
+            <div id="toggle-quiet" onclick="toggleSetting('quiet')" class="toggle-track"><div class="toggle-thumb"></div></div>
+          </div>
+
+          <div id="quiet-hours-row" class="px-4 py-3.5 flex items-center justify-between opacity-40 pointer-events-none transition">
+            <span class="text-body-s text-neutral100">Період</span>
+            <div class="flex items-center gap-2 text-caption">
+              <select onchange="showToast('Тихий час оновлено', 'info')" class="bg-neutral900 border border-neutral700 rounded-lg px-2.5 py-1.5 text-neutral100 focus:outline-none">
+                <option value="22:00" selected>22:00</option>
+                <option value="23:00">23:00</option>
+                <option value="00:00">00:00</option>
+              </select>
+              <span class="text-neutral400">—</span>
+              <select onchange="showToast('Тихий час оновлено', 'info')" class="bg-neutral900 border border-neutral700 rounded-lg px-2.5 py-1.5 text-neutral100 focus:outline-none">
+                <option value="07:00" selected>07:00</option>
+                <option value="08:00">08:00</option>
+                <option value="09:00">09:00</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           7. ПІДЕКРАН ПРОФІЛЮ: НАЛАШТУВАННЯ
+           ========================================================= -->
+      <section id="screen-settings" class="screen screen-hidden-right px-4 pt-4 pb-10">
+        <div class="h-14 flex items-center gap-3 mb-4">
+          <button onclick="showScreen('profile', 'back')" class="btn-icon w-10 h-10 rounded-full flex items-center justify-center" aria-label="Назад">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6l-6 6 6 6"/>
+            </svg>
+          </button>
+          <span class="text-h3 font-bold text-neutral100">Налаштування</span>
+        </div>
+
+        <p class="text-caption font-semibold uppercase tracking-wider text-neutral400 mb-2">Застосунок</p>
+        <div class="bg-neutral800 rounded-2xl divide-y divide-neutral700 mb-6">
+          <div class="px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p class="text-body-s font-medium text-neutral100">Мова інтерфейсу</p>
+              <p class="text-caption text-neutral400">Мова меню та сповіщень</p>
+            </div>
+            <span class="text-caption font-semibold text-primary500">Українська</span>
+          </div>
+
+          <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-body-s font-medium text-neutral100">Вібровідгук (Haptic)</p>
+              <p class="text-caption text-neutral400">Легка вібрація при натисканнях</p>
+            </div>
+            <div id="toggle-haptic" onclick="toggleSetting('haptic')" class="toggle-track active"><div class="toggle-thumb"></div></div>
+          </div>
+
+          <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-body-s font-medium text-neutral100">Синхронізація з календарем</p>
+              <p class="text-caption text-neutral400">Додавати тренування в Google Calendar</p>
+            </div>
+            <div id="toggle-calendar" onclick="toggleSetting('calendar')" class="toggle-track"><div class="toggle-thumb"></div></div>
+          </div>
+        </div>
+
+        <p class="text-caption font-semibold uppercase tracking-wider text-neutral400 mb-2">Дані та версія</p>
+        <div class="bg-neutral800 rounded-2xl divide-y divide-neutral700 overflow-hidden">
+          <button onclick="resetDemoData()" class="w-full px-4 py-3.5 flex items-center justify-between text-body-s font-medium text-warning500 hover:bg-neutral700/50 active:bg-neutral700 transition">
+            <span>Скинути статуси тренувань</span>
+            <span class="text-caption text-neutral400">Скинути</span>
+          </button>
+          <div class="px-4 py-3.5 flex items-center justify-between">
+            <span class="text-body-s text-neutral400">Версія TeamSync PWA</span>
+            <span class="text-caption text-neutral400">v1.2.0</span>
+          </div>
         </div>
       </section>
 
@@ -559,6 +673,36 @@
   <script>
     const BASE_ATTENDED = 12;
     const BASE_MISSED = 2;
+
+    const appSettings = {
+      push: true,
+      reminders: true,
+      coach: true,
+      quiet: false,
+      haptic: true,
+      calendar: false
+    };
+
+    const teamPlayers = [
+      { name: 'Олександр', initials: 'ОА', pos: 'Розігруючий', num: 7, isMe: true },
+      { name: 'Максим', initials: 'МК', pos: 'Лівий півсередній', num: 11 },
+      { name: 'Артем', initials: 'АЛ', pos: 'Лінійний', num: 19 },
+      { name: 'Дмитро', initials: 'ДВ', pos: 'Воротар', num: 1 },
+      { name: 'Іван', initials: 'ІК', pos: 'Правий крайній', num: 4 },
+      { name: 'Назар', initials: 'НП', pos: 'Лівий крайній', num: 9 },
+      { name: 'Владислав', initials: 'ВС', pos: 'Правий півсередній', num: 15 },
+      { name: 'Богдан', initials: 'БМ', pos: 'Воротар', num: 12 },
+      { name: 'Денис', initials: 'ДГ', pos: 'Розігруючий', num: 10 },
+      { name: 'Тарас', initials: 'ТШ', pos: 'Лінійний', num: 22 },
+      { name: 'Роман', initials: 'РБ', pos: 'Лівий півсередній', num: 14 },
+      { name: 'Андрій', initials: 'АС', pos: 'Правий крайній', num: 6 },
+      { name: 'Юрій', initials: 'ЮК', pos: 'Лівий крайній', num: 17 },
+      { name: 'Віталій', initials: 'ВМ', pos: 'Правий півсередній', num: 23 },
+      { name: 'Олег', initials: 'ОД', pos: 'Лінійний', num: 8 },
+      { name: 'Сергій', initials: 'СП', pos: 'Воротар', num: 16 },
+      { name: 'Микола', initials: 'МР', pos: 'Розігруючий', num: 5 },
+      { name: 'Павло', initials: 'ПЗ', pos: 'Правий крайній', num: 21 }
+    ];
 
     const dayTitles = {
       19: 'Понеділок, 19 жовтня',
@@ -644,10 +788,82 @@
     let currentEventId = '19-1';
     let lastUndoState = null;
     let toastTimer = null;
-    const screens = ['login', 'schedule', 'details', 'team', 'profile'];
+    const screens = ['login', 'schedule', 'details', 'team', 'profile', 'notifications', 'settings'];
 
     function haptic(ms = 12) {
-      if (navigator.vibrate) navigator.vibrate(ms);
+      if (appSettings.haptic && navigator.vibrate) navigator.vibrate(ms);
+    }
+
+    function pluralPlayers(n) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return `${n} гравець`;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${n} гравці`;
+      return `${n} гравців`;
+    }
+
+    function renderPlayers() {
+      const container = document.getElementById('players-list');
+      container.innerHTML = teamPlayers.map(p => {
+        const avatarClass = p.isMe
+          ? 'bg-primary500 text-neutral900 font-bold'
+          : 'bg-neutral800 border border-neutral700 text-neutral100 font-semibold';
+        const suffix = p.isMe ? ' (Ви)' : '';
+        return `
+          <div data-name="${p.name.toLowerCase()} ${p.pos.toLowerCase()}" onclick="showToast('${p.name} · №${p.num} · ${p.pos}${suffix}', 'info')" class="h-16 flex items-center justify-between cursor-pointer hover:bg-neutral800 active:bg-neutral800 px-2 -mx-2 rounded-xl transition">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full ${avatarClass} text-body-s flex items-center justify-center shrink-0">${p.initials}</div>
+              <div>
+                <p class="text-body-s font-semibold text-neutral100">${p.name}${suffix}</p>
+                <p class="text-caption text-neutral400">${p.pos} · №${p.num}</p>
+              </div>
+            </div>
+            <span class="text-neutral400 text-lg">›</span>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('team-count').textContent = pluralPlayers(teamPlayers.length);
+    }
+
+    function toggleSetting(key) {
+      appSettings[key] = !appSettings[key];
+      haptic(10);
+      const track = document.getElementById(`toggle-${key}`);
+      if (track) track.classList.toggle('active', appSettings[key]);
+
+      if (key === 'quiet') {
+        const row = document.getElementById('quiet-hours-row');
+        if (appSettings.quiet) {
+          row.classList.remove('opacity-40', 'pointer-events-none');
+          showToast('Тихий час увімкнено', 'info');
+        } else {
+          row.classList.add('opacity-40', 'pointer-events-none');
+          showToast('Тихий час вимкнено', 'info');
+        }
+        return;
+      }
+
+      const labels = {
+        push: appSettings.push ? 'Push-сповіщення увімкнено' : 'Push-сповіщення вимкнено',
+        reminders: appSettings.reminders ? 'Нагадування увімкнено' : 'Нагадування вимкнено',
+        coach: appSettings.coach ? 'Сповіщення від тренера увімкнено' : 'Сповіщення від тренера вимкнено',
+        haptic: appSettings.haptic ? 'Вібровідгук увімкнено' : 'Вібровідгук вимкнено',
+        calendar: appSettings.calendar ? 'Синхронізацію календаря увімкнено' : 'Синхронізацію календаря вимкнено'
+      };
+      showToast(labels[key] || 'Налаштування збережено', 'info');
+    }
+
+    function resetDemoData() {
+      for (const day in trainingData) {
+        trainingData[day].forEach(ev => {
+          ev.status = 'pending';
+          ev.reason = '';
+        });
+      }
+      lastUndoState = null;
+      recalculateStats();
+      renderScheduleDay(currentDay);
+      showToast('Усі статуси тренувань скинуто', 'success');
     }
 
     function findEventById(eventId) {
@@ -679,6 +895,7 @@
           el.className = 'screen screen-active px-4 ' + (
             name === 'login' ? 'pt-8 pb-8 flex flex-col justify-between' :
             name === 'details' ? 'pt-4 pb-8 flex flex-col justify-between' :
+            ['notifications', 'settings'].includes(name) ? 'pt-4 pb-10' :
             'pt-4 pb-24'
           );
         } else {
@@ -1045,7 +1262,7 @@
         }
       });
 
-      document.getElementById('team-count').textContent = `${visible} гравці`;
+      document.getElementById('team-count').textContent = pluralPlayers(visible);
       if (visible === 0) emptyMsg.classList.remove('hidden');
       else emptyMsg.classList.add('hidden');
     }
@@ -1081,6 +1298,7 @@
       }, 6000);
     }
 
+    renderPlayers();
     renderScheduleDay(19);
   </script>
 </body>
