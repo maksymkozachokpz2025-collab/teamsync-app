@@ -77,7 +77,9 @@
       overflow-x: hidden;
       padding-top: env(safe-area-inset-top, 16px);
     }
-    .screen::-webkit-scrollbar { display: none; }
+    .screen::-webkit-scrollbar,
+    #date-chips::-webkit-scrollbar { display: none; }
+
     .screen-hidden-right { transform: translateX(100%); opacity: 0; pointer-events: none; }
     .screen-hidden-left { transform: translateX(-28%); opacity: 0; pointer-events: none; }
     .screen-active { transform: translateX(0); opacity: 1; pointer-events: auto; }
@@ -230,7 +232,7 @@
       </section>
 
       <!-- =========================================================
-           2. ЕКРАН РОЗКЛАДУ (реальний час і календар)
+           2. ЕКРАН РОЗКЛАДУ (стрічка 14 днів, починаючи з сьогодні)
            ========================================================= -->
       <section id="screen-schedule" class="screen screen-hidden-right px-4 pt-4 pb-24">
         <div class="h-14 flex items-center justify-between mb-3">
@@ -247,7 +249,8 @@
           <span id="live-clock" class="text-primary500 font-medium"></span>
         </div>
 
-        <div class="grid grid-cols-7 gap-1.5 mb-5" id="date-chips"></div>
+        <!-- Горизонтальна стрічка дат (перегортається вліво/вправо) -->
+        <div class="flex gap-2 mb-5 overflow-x-auto pb-1 -mx-4 px-4" style="scrollbar-width: none;" id="date-chips"></div>
 
         <div class="flex items-center justify-between mb-3">
           <h2 id="schedule-day-title" class="text-body font-semibold text-neutral100"></h2>
@@ -675,36 +678,34 @@
     const MONTHS_NOM = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
     const MONTHS_GEN = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
 
-    function buildCurrentWeek() {
+    // Генерація 14 днів уперед, починаючи з СЬОГОДНІ
+    function buildUpcomingDays(count = 14) {
       const now = new Date();
-      const dow = now.getDay();
-      const diffToMonday = dow === 0 ? -6 : 1 - dow;
-      const monday = new Date(now);
-      monday.setDate(now.getDate() + diffToMonday);
-
-      return Array.from({ length: 7 }, (_, i) => {
-        const d = new Date(monday);
-        d.setDate(monday.getDate() + i);
+      return Array.from({ length: count }, (_, i) => {
+        const d = new Date(now);
+        d.setDate(now.getDate() + i);
+        const jsDow = d.getDay();
+        const monFirstDow = jsDow === 0 ? 6 : jsDow - 1;
         return {
           index: i,
-          shortName: SHORT_DAYS[i],
-          fullName: FULL_DAYS[i],
+          dow: monFirstDow,
+          shortName: SHORT_DAYS[monFirstDow],
+          fullName: FULL_DAYS[monFirstDow],
           dateNum: d.getDate(),
           monthNom: MONTHS_NOM[d.getMonth()],
           monthGen: MONTHS_GEN[d.getMonth()],
           year: d.getFullYear(),
-          isToday: d.toDateString() === now.toDateString(),
-          fullTitle: `${FULL_DAYS[i]}, ${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`
+          isToday: i === 0,
+          fullTitle: `${FULL_DAYS[monFirstDow]}, ${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`
         };
       });
     }
 
-    let weekDays = buildCurrentWeek();
+    let weekDays = buildUpcomingDays(14);
 
-    const trainingData = {
+    const trainingTemplates = {
       0: [
         {
-          id: 'mon-1',
           time: '19:00',
           fullTime: '19:00 - 20:30',
           tag: 'КОМАНДНЕ ТРЕНУВАННЯ',
@@ -713,12 +714,9 @@
           place: 'Спорткомплекс',
           room: 'Зал силової підготовки',
           coach: 'Андрій Коваль',
-          baseParticipants: 14,
-          status: 'pending',
-          reason: ''
+          baseParticipants: 14
         },
         {
-          id: 'mon-2',
           time: '20:30',
           fullTime: '20:30 - 22:00',
           tag: 'ВЕЧІРНЄ ТРЕНУВАННЯ',
@@ -727,15 +725,11 @@
           place: 'Спорткомплекс',
           room: 'Ігровий зал №1',
           coach: 'Андрій Коваль',
-          baseParticipants: 15,
-          status: 'pending',
-          reason: ''
+          baseParticipants: 15
         }
       ],
-      1: [],
       2: [
         {
-          id: 'wed-1',
           time: '18:00',
           fullTime: '18:00 - 19:30',
           tag: 'КОМАНДНЕ ТРЕНУВАННЯ',
@@ -744,15 +738,11 @@
           place: 'Спорткомплекс',
           room: 'Ігровий зал №1',
           coach: 'Андрій Коваль',
-          baseParticipants: 16,
-          status: 'pending',
-          reason: ''
+          baseParticipants: 16
         }
       ],
-      3: [],
       4: [
         {
-          id: 'fri-1',
           time: '19:00',
           fullTime: '19:00 - 20:30',
           tag: 'ВЕЧІРНЄ ТРЕНУВАННЯ',
@@ -761,19 +751,25 @@
           place: 'Спорткомплекс',
           room: 'Головна арена',
           coach: 'Андрій Коваль',
-          baseParticipants: 17,
-          status: 'pending',
-          reason: ''
+          baseParticipants: 17
         }
-      ],
-      5: [],
-      6: []
+      ]
     };
 
+    const trainingData = {};
+    weekDays.forEach(d => {
+      const templates = trainingTemplates[d.dow] || [];
+      trainingData[d.index] = templates.map((tpl, idx) => ({
+        ...tpl,
+        id: `day-${d.index}-ev-${idx}`,
+        status: 'pending',
+        reason: ''
+      }));
+    });
+
     let currentScreen = 'login';
-    let currentDay = weekDays.findIndex(d => d.isToday);
-    if (currentDay === -1) currentDay = 0;
-    let currentEventId = 'mon-1';
+    let currentDay = 0;
+    let currentEventId = '';
     let lastUndoState = null;
     let toastTimer = null;
     const screens = ['login', 'schedule', 'details', 'team', 'profile', 'notifications', 'settings'];
@@ -790,7 +786,7 @@
     }
 
     function goToNearestTraining() {
-      for (let i = currentDay + 1; i < 7; i++) {
+      for (let i = currentDay + 1; i < weekDays.length; i++) {
         if ((trainingData[i] || []).length > 0) {
           selectDay(i);
           return;
@@ -1000,8 +996,8 @@
       chipsContainer.innerHTML = weekDays.map(d => {
         const isSelected = d.index === dayIndex;
         const chipClass = isSelected
-          ? 'day-chip h-16 rounded-xl bg-primary500 text-neutral900 flex flex-col items-center justify-center font-semibold relative'
-          : 'day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center relative';
+          ? 'day-chip w-[52px] shrink-0 h-16 rounded-xl bg-primary500 text-neutral900 flex flex-col items-center justify-center font-semibold relative'
+          : 'day-chip day-chip-default w-[52px] shrink-0 h-16 rounded-xl flex flex-col items-center justify-center relative';
         const labelClass = isSelected ? 'text-caption font-medium text-neutral900' : 'text-caption text-neutral400';
         const todayDot = d.isToday
           ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-neutral900' : 'bg-primary500'} absolute bottom-1.5"></span>`
