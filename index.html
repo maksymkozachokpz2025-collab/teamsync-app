@@ -8,17 +8,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="TeamSync" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>TeamSync</title>
+  <title>TeamSync — UI Component System Prototype</title>
 
-  <!-- Вбудований Web App Manifest для встановлення на телефон як додатка -->
   <link rel="manifest" href='data:application/manifest+json,{"name":"TeamSync","short_name":"TeamSync","start_url":".","display":"standalone","background_color":"#17191D","theme_color":"#17191D"}' />
 
-  <!-- Шрифт Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -27,16 +24,18 @@
           fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
             neutral900: '#17191D',
-            secondary800: '#23262C',
-            neutral100: '#F5F7FA',
+            neutral800: '#23262C',
+            neutral700: '#343840',
             neutral400: '#A3AAB5',
-            disabledBg: '#343840',
+            neutral100: '#F5F7FA',
             primary500: '#29B6FF',
-            primaryHover: '#00A3E0',
-            primaryPressed: '#008EC2',
-            success: '#2EC4B6',
-            error: '#FF4B4B',
-            warning: '#FFC107',
+            primary600: '#00A3E0',
+            primary700: '#008EC2',
+            success500: '#2EC4B6',
+            success600: '#26A99D',
+            success700: '#1F8E84',
+            error500: '#FF4B4B',
+            warning500: '#FFC107',
           }
         }
       }
@@ -61,7 +60,6 @@
       overscroll-behavior: none;
     }
 
-    /* Типографічна шкала з Розділу 2.2 */
     .text-h1 { font-size: 32px; line-height: 40px; font-weight: 700; }
     .text-h2 { font-size: 24px; line-height: 32px; font-weight: 700; }
     .text-h3 { font-size: 20px; line-height: 28px; font-weight: 600; }
@@ -70,7 +68,6 @@
     .text-body-s { font-size: 14px; line-height: 20px; font-weight: 400; }
     .text-caption { font-size: 12px; line-height: 16px; font-weight: 400; }
 
-    /* Нативні мобільні переходи між екранами (280мс) */
     .screen {
       position: absolute;
       inset: 0;
@@ -81,23 +78,10 @@
       padding-top: env(safe-area-inset-top, 16px);
     }
     .screen::-webkit-scrollbar { display: none; }
-    .screen-hidden-right {
-      transform: translateX(100%);
-      opacity: 0;
-      pointer-events: none;
-    }
-    .screen-hidden-left {
-      transform: translateX(-28%);
-      opacity: 0;
-      pointer-events: none;
-    }
-    .screen-active {
-      transform: translateX(0);
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .screen-hidden-right { transform: translateX(100%); opacity: 0; pointer-events: none; }
+    .screen-hidden-left { transform: translateX(-28%); opacity: 0; pointer-events: none; }
+    .screen-active { transform: translateX(0); opacity: 1; pointer-events: auto; }
 
-    /* Стани головної кнопки (Default, Hover, Pressed, Focus) */
     .btn-primary {
       background-color: #29B6FF;
       color: #17191D;
@@ -105,15 +89,37 @@
       transition: background-color 150ms ease, transform 100ms ease, box-shadow 150ms ease;
     }
     .btn-primary:hover { background-color: #00A3E0; }
-    .btn-primary:active {
-      background-color: #008EC2;
-      transform: scale(0.97);
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4), 0 0 0 1.5px #29B6FF;
+    .btn-primary:active { background-color: #008EC2; transform: scale(0.97); }
+    .btn-primary:focus-visible { outline: 2px solid #F5F7FA; outline-offset: 2px; }
+
+    .btn-confirmed {
+      background-color: #2EC4B6;
+      color: #17191D;
+      font-weight: 600;
+      transition: background-color 150ms ease, transform 100ms ease;
     }
-    .btn-primary:focus-visible {
-      outline: 2px solid #F5F7FA;
-      outline-offset: 2px;
+    .btn-confirmed:hover { background-color: #26A99D; }
+    .btn-confirmed:active { background-color: #1F8E84; transform: scale(0.97); }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: #A3AAB5;
+      transition: background-color 150ms ease, color 150ms ease, transform 100ms ease;
     }
+    .btn-ghost:hover { background-color: #23262C; color: #F5F7FA; }
+    .btn-ghost:active { background-color: #343840; color: #F5F7FA; transform: scale(0.98); }
+
+    .btn-icon {
+      background-color: #23262C;
+      color: #F5F7FA;
+      transition: background-color 150ms ease, transform 100ms ease;
+    }
+    .btn-icon:hover { background-color: #343840; }
+    .btn-icon:active { background-color: #343840; transform: scale(0.95); }
+
+    .day-chip { transition: background-color 150ms ease, color 150ms ease, transform 100ms ease; }
+    .day-chip-default { background-color: #23262C; color: #F5F7FA; }
+    .day-chip-default:hover { background-color: #343840; }
 
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
@@ -126,26 +132,26 @@
 </head>
 <body class="flex justify-center bg-[#0E1013]">
 
-  <!-- На телефоні займає 100% екрана, на широкому моніторі тримає мобільні пропорції max-w-[430px] -->
   <main class="relative w-full max-w-[430px] h-[100dvh] bg-neutral900 flex flex-col overflow-hidden shadow-2xl">
 
-    <!-- Спливаюче Toast-сповіщення -->
-    <div id="toast" class="absolute top-4 left-4 right-4 z-50 bg-secondary800 border border-[#343840] rounded-2xl px-4 py-3.5 shadow-xl flex items-center justify-between transform -translate-y-24 opacity-0 transition-all duration-250 pointer-events-none">
+    <!-- Покращене Toast-сповіщення (P3: контрастна кнопка Скасувати, показ 6 с) -->
+    <div id="toast" class="absolute top-4 left-4 right-4 z-50 bg-neutral800 border border-neutral700 rounded-2xl px-4 py-3 shadow-xl flex items-center justify-between transform -translate-y-24 opacity-0 transition-all duration-250 pointer-events-none">
       <div class="flex items-center gap-2.5">
-        <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-success shrink-0"></span>
+        <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-success500 shrink-0"></span>
         <span id="toast-text" class="text-body-s font-medium text-neutral100">Дію виконано</span>
       </div>
-      <button id="toast-action" onclick="undoAttendance()" class="hidden text-caption font-semibold text-primary500 active:opacity-70 ml-3 shrink-0">Скасувати</button>
+      <button id="toast-action" onclick="undoLastAction()" class="hidden px-3 py-1.5 rounded-lg bg-primary500/20 text-caption font-semibold text-primary500 hover:bg-primary500/30 active:scale-95 transition ml-3 shrink-0">
+        Скасувати
+      </button>
     </div>
 
-    <!-- КОНТЕЙНЕР ЕКРАНІВ -->
     <div class="relative flex-1 overflow-hidden">
 
-      <!-- 1. ЕКРАН АВТОРИЗАЦІЇ (LOGIN) -->
+      <!-- 1. ЕКРАН АВТОРИЗАЦІЇ -->
       <section id="screen-login" class="screen screen-active px-4 pt-8 pb-8 flex flex-col justify-between">
         <div>
-          <div class="w-12 h-12 rounded-2xl bg-primary500 flex items-center justify-center text-neutral900 mb-5 shadow-lg shadow-primary500/20">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <div class="w-14 h-14 rounded-2xl bg-primary500 flex items-center justify-center text-neutral900 mb-5 shadow-lg shadow-primary500/20">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-8 4 16 3-8h4"/>
             </svg>
           </div>
@@ -154,48 +160,55 @@
 
           <h2 class="text-h3 text-neutral100 mt-10 mb-4">Раді бачити знову</h2>
 
-          <div class="mb-4">
-            <label class="block text-caption text-neutral400 mb-1.5">Електронна пошта</label>
-            <div id="login-email-box" class="flex items-center gap-3 bg-secondary800 border border-[#343840] focus-within:border-primary500 rounded-xl px-3.5 py-3.5 transition">
+          <div class="mb-3.5">
+            <div id="login-email-box" class="h-12 flex items-center gap-3 bg-neutral800 border-[1.5px] border-transparent focus-within:border-primary500 rounded-xl px-3.5 transition">
               <svg class="w-5 h-5 text-neutral400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
               </svg>
-              <input id="login-email" type="email" value="oleksandr@hc-khm.ua" placeholder="Електронна пошта" class="w-full bg-transparent text-body text-neutral100 placeholder-neutral400 focus:outline-none" />
+              <input id="login-email" type="email" value="oleks@teamsync.ua" oninput="clearLoginError()" placeholder="Електронна пошта" class="w-full bg-transparent text-body text-neutral100 placeholder-neutral400 focus:outline-none" />
             </div>
-            <p id="login-error" class="hidden text-caption text-error mt-1.5">⚠ Введіть коректну електронну пошту</p>
+            <p id="login-error" class="hidden text-caption text-error500 mt-1.5">Невірний формат пошти</p>
           </div>
 
           <div class="mb-2">
-            <label class="block text-caption text-neutral400 mb-1.5">Пароль</label>
-            <div class="flex items-center gap-3 bg-secondary800 border border-[#343840] focus-within:border-primary500 rounded-xl px-3.5 py-3.5 transition">
+            <div id="login-pass-box" class="h-12 flex items-center gap-3 bg-neutral800 border-[1.5px] border-transparent focus-within:border-primary500 rounded-xl px-3.5 transition">
               <svg class="w-5 h-5 text-neutral400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <rect x="4" y="11" width="16" height="9" rx="2"/>
                 <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4"/>
               </svg>
-              <input id="login-password" type="password" value="handball2026" placeholder="Пароль" class="w-full bg-transparent text-body text-neutral100 placeholder-neutral400 focus:outline-none" />
+              <input id="login-password" type="password" value="handball2026" oninput="clearLoginError()" placeholder="Пароль" class="w-full bg-transparent text-body text-neutral100 placeholder-neutral400 focus:outline-none" />
+              <button type="button" onclick="togglePasswordVisibility()" class="text-neutral400 hover:text-neutral100 focus:outline-none shrink-0" aria-label="Показати пароль">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
             </div>
+            <p id="login-pass-error" class="hidden text-caption text-error500 mt-1.5">Невірний пароль</p>
           </div>
 
-          <div class="flex justify-end mb-6">
-            <button onclick="showToast('Посилання для відновлення надіслано', 'info')" class="text-caption text-neutral400 active:text-primary500 py-1">Забули пароль?</button>
+          <div class="flex justify-end mb-5">
+            <button onclick="showToast('Посилання для відновлення надіслано на пошту', 'info')" class="btn-ghost px-2.5 py-1.5 rounded-[10px] text-caption">
+              Забули пароль?
+            </button>
           </div>
 
-          <button id="btn-login" onclick="handleLogin()" class="btn-primary w-full py-4 rounded-xl text-body flex items-center justify-center gap-2">
+          <button id="btn-login" onclick="handleLogin()" class="btn-primary w-full h-12 rounded-xl text-body flex items-center justify-center gap-2">
             <span id="btn-login-text">Увійти</span>
           </button>
         </div>
 
-        <div class="pt-4 border-t border-[#23262C]">
-          <p class="text-caption font-semibold text-primary500 tracking-wider uppercase">Разом до перемоги</p>
+        <div class="pt-4">
+          <p class="text-caption font-semibold text-primary500 tracking-wider uppercase">РАЗОМ ДО ПЕРЕМОГИ</p>
           <p class="text-caption text-neutral400 mt-0.5">Тренування, команда та всі плани — поруч.</p>
         </div>
       </section>
 
-      <!-- 2. ЕКРАН РОЗКЛАДУ (SCHEDULE) -->
-      <section id="screen-schedule" class="screen screen-hidden-right px-4 pt-5 pb-24">
-        <div class="flex items-center justify-between mb-4">
-          <h1 class="text-h2 text-neutral100">Розклад</h1>
-          <button onclick="showToast('Нових сповіщень від тренера немає', 'info')" class="w-10 h-10 rounded-xl bg-secondary800 flex items-center justify-center text-neutral100 active:scale-95 transition">
+      <!-- 2. ЕКРАН РОЗКЛАДУ -->
+      <section id="screen-schedule" class="screen screen-hidden-right px-4 pt-4 pb-24">
+        <div class="h-14 flex items-center justify-between mb-3">
+          <h1 class="text-[28px] leading-8 font-bold text-neutral100">Розклад</h1>
+          <button onclick="showToast('Нових сповіщень від тренера немає', 'info')" class="btn-icon w-10 h-10 rounded-xl flex items-center justify-center" aria-label="Сповіщення">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-5-5.9V4a1 1 0 10-2 0v1.1A6 6 0 006 11v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z"/>
             </svg>
@@ -207,88 +220,45 @@
           <span>Цей тиждень</span>
         </div>
 
-        <!-- Чіпси дат -->
         <div class="grid grid-cols-7 gap-1.5 mb-5" id="date-chips">
-          <button onclick="selectDay(19, 'Понеділок, 19 жовтня', true)" data-day="19" class="day-chip py-2.5 rounded-xl bg-primary500 text-neutral900 flex flex-col items-center justify-center font-semibold transition">
-            <span class="text-[11px] opacity-80">Пн</span>
-            <span class="text-body-s font-bold mt-0.5">19</span>
+          <button onclick="selectDay(19)" data-day="19" class="day-chip h-16 rounded-xl bg-primary500 text-neutral900 flex flex-col items-center justify-center font-semibold">
+            <span class="text-caption font-medium">Пн</span>
+            <span class="text-h4 font-bold mt-0.5">19</span>
           </button>
-          <button onclick="selectDay(20, 'Вівторок, 20 жовтня', false)" data-day="20" class="day-chip py-2.5 rounded-xl bg-secondary800 text-neutral100 flex flex-col items-center justify-center transition">
-            <span class="text-[11px] text-neutral400">Вт</span>
-            <span class="text-body-s font-semibold mt-0.5">20</span>
+          <button onclick="selectDay(20)" data-day="20" class="day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center">
+            <span class="text-caption text-neutral400">Вт</span>
+            <span class="text-h4 font-bold mt-0.5">20</span>
           </button>
-          <button onclick="selectDay(21, 'Середа, 21 жовтня', true)" data-day="21" class="day-chip py-2.5 rounded-xl bg-secondary800 text-neutral100 flex flex-col items-center justify-center transition">
-            <span class="text-[11px] text-neutral400">Ср</span>
-            <span class="text-body-s font-semibold mt-0.5">21</span>
+          <button onclick="selectDay(21)" data-day="21" class="day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center">
+            <span class="text-caption text-neutral400">Ср</span>
+            <span class="text-h4 font-bold mt-0.5">21</span>
           </button>
-          <button onclick="selectDay(22, 'Четвер, 22 жовтня', false)" data-day="22" class="day-chip py-2.5 rounded-xl bg-secondary800 text-neutral100 flex flex-col items-center justify-center transition">
-            <span class="text-[11px] text-neutral400">Чт</span>
-            <span class="text-body-s font-semibold mt-0.5">22</span>
+          <button onclick="selectDay(22)" data-day="22" class="day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center">
+            <span class="text-caption text-neutral400">Чт</span>
+            <span class="text-h4 font-bold mt-0.5">22</span>
           </button>
-          <button onclick="selectDay(23, 'Пʼятниця, 23 жовтня', true)" data-day="23" class="day-chip py-2.5 rounded-xl bg-secondary800 text-neutral100 flex flex-col items-center justify-center transition">
-            <span class="text-[11px] text-neutral400">Пт</span>
-            <span class="text-body-s font-semibold mt-0.5">23</span>
+          <button onclick="selectDay(23)" data-day="23" class="day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center">
+            <span class="text-caption text-neutral400">Пт</span>
+            <span class="text-h4 font-bold mt-0.5">23</span>
           </button>
-          <button onclick="selectDay(24, 'Субота, 24 жовтня', false)" data-day="24" class="day-chip py-2.5 rounded-xl bg-secondary800 text-neutral100 flex flex-col items-center justify-center transition">
-            <span class="text-[11px] text-neutral400">Сб</span>
-            <span class="text-body-s font-semibold mt-0.5">24</span>
+          <button onclick="selectDay(24)" data-day="24" class="day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center">
+            <span class="text-caption text-neutral400">Сб</span>
+            <span class="text-h4 font-bold mt-0.5">24</span>
           </button>
-          <button onclick="selectDay(25, 'Неділя, 25 жовтня', false)" data-day="25" class="day-chip py-2.5 rounded-xl bg-secondary800 text-neutral100 flex flex-col items-center justify-center transition">
-            <span class="text-[11px] text-neutral400">Нд</span>
-            <span class="text-body-s font-semibold mt-0.5">25</span>
+          <button onclick="selectDay(25)" data-day="25" class="day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center">
+            <span class="text-caption text-neutral400">Нд</span>
+            <span class="text-h4 font-bold mt-0.5">25</span>
           </button>
         </div>
 
         <div class="flex items-center justify-between mb-3">
-          <h2 id="schedule-day-title" class="text-body-s font-semibold text-neutral100">Понеділок, 19 жовтня</h2>
+          <h2 id="schedule-day-title" class="text-body font-semibold text-neutral100">Понеділок, 19 жовтня</h2>
           <span id="schedule-events-count" class="text-caption text-neutral400">2 події</span>
         </div>
 
-        <!-- Картки тренувань -->
-        <div id="schedule-cards" class="space-y-3.5">
-          <div onclick="openTrainingDetails('Силова підготовка', '19:00 - 20:30', 'Зал силової підготовки')" class="bg-secondary800 rounded-2xl p-4 active:scale-[0.99] transition cursor-pointer">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-h3 text-neutral100">19:00</span>
-              <span class="text-[10px] font-semibold uppercase tracking-wider text-neutral400">Командне тренування</span>
-            </div>
-            <h3 class="text-body font-semibold text-neutral100 mb-3">Силова підготовка</h3>
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5 text-caption text-neutral400">
-                <svg class="w-4 h-4 text-primary500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/>
-                  <circle cx="12" cy="11" r="2"/>
-                </svg>
-                <span>Спорткомплекс</span>
-              </div>
-              <button id="card-1-btn" onclick="event.stopPropagation(); openTrainingDetails('Силова підготовка', '19:00 - 20:30', 'Зал силової підготовки')" class="btn-primary px-4 py-2 rounded-xl text-caption font-semibold flex items-center gap-1">
-                <span>✓ Буду</span>
-              </button>
-            </div>
-          </div>
+        <div id="schedule-cards" class="space-y-3.5"></div>
 
-          <div onclick="openTrainingDetails('Техніка та тактика', '20:30 - 22:00', 'Ігровий зал №1')" class="bg-secondary800 rounded-2xl p-4 active:scale-[0.99] transition cursor-pointer">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-h3 text-neutral100">20:30</span>
-              <span class="text-[10px] font-semibold uppercase tracking-wider text-neutral400">Вечірнє тренування</span>
-            </div>
-            <h3 class="text-body font-semibold text-neutral100 mb-3">Техніка та тактика</h3>
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5 text-caption text-neutral400">
-                <svg class="w-4 h-4 text-primary500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/>
-                  <circle cx="12" cy="11" r="2"/>
-                </svg>
-                <span>Спорткомплекс</span>
-              </div>
-              <button class="btn-primary px-4 py-2 rounded-xl text-caption font-semibold flex items-center gap-1">
-                <span>✓ Буду</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Порожній стан (Empty State) -->
-        <div id="schedule-empty" class="hidden bg-secondary800 rounded-2xl p-6 text-center my-4 border border-[#343840]">
+        <div id="schedule-empty" class="hidden bg-neutral800 rounded-2xl p-6 text-center my-4 border border-neutral700">
           <div class="w-12 h-12 rounded-2xl bg-neutral900 text-primary500 flex items-center justify-center mx-auto mb-3">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <rect x="3" y="4" width="18" height="18" rx="2"/>
@@ -297,53 +267,53 @@
           </div>
           <h3 class="text-body font-semibold text-neutral100">День відновлення</h3>
           <p class="text-caption text-neutral400 mt-1 mb-4">На вибрану дату командних тренувань немає. Відпочивай перед наступною грою!</p>
-          <button onclick="selectDay(19, 'Понеділок, 19 жовтня', true)" class="btn-primary px-4 py-2.5 rounded-xl text-caption font-semibold">
+          <button onclick="selectDay(19)" class="btn-primary h-[42px] px-4 rounded-[10px] text-caption font-semibold">
             Повернутися до Пн 19
           </button>
         </div>
       </section>
 
-      <!-- 3. ЕКРАН ДЕТАЛЕЙ ТРЕНУВАННЯ (TRAINING DETAILS) -->
-      <section id="screen-details" class="screen screen-hidden-right px-4 pt-5 pb-8 flex flex-col justify-between">
+      <!-- 3. ЕКРАН ДЕТАЛЕЙ ТРЕНУВАННЯ -->
+      <section id="screen-details" class="screen screen-hidden-right px-4 pt-4 pb-8 flex flex-col justify-between">
         <div>
-          <div class="flex items-center gap-3 mb-5">
-            <button onclick="navigateBackToSchedule()" class="w-10 h-10 rounded-xl bg-secondary800 flex items-center justify-center text-neutral100 active:scale-95 transition">
+          <div class="h-14 flex items-center gap-3 mb-3">
+            <button onclick="navigateBackToSchedule()" class="btn-icon w-10 h-10 rounded-full flex items-center justify-center" aria-label="Назад">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6l-6 6 6 6"/>
               </svg>
             </button>
-            <span class="text-body font-medium text-neutral100">Тренування</span>
+            <span class="text-h3 font-bold text-neutral100">Тренування</span>
           </div>
 
-          <p class="text-caption font-semibold text-primary500 uppercase tracking-wider">Понеділок, 19 жовтня</p>
-          <h1 id="details-title" class="text-h2 text-neutral100 mt-1">Силова підготовка</h1>
-          <div class="flex items-center gap-2 text-body-s text-neutral100 mt-2 mb-5">
-            <svg class="w-4 h-4 text-primary500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <p id="details-date-tag" class="text-caption font-semibold text-primary500 uppercase tracking-[1px]">ПОНЕДІЛОК, 19 ЖОВТНЯ</p>
+          <h1 id="details-title" class="text-h1 text-neutral100 mt-1">Силова підготовка</h1>
+          <div class="flex items-center gap-2 text-body text-neutral100 mt-2 mb-5">
+            <svg class="w-4 h-4 text-primary500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/>
             </svg>
             <span id="details-time">19:00 - 20:30</span>
           </div>
 
-          <div class="bg-secondary800 rounded-2xl p-4 space-y-3.5 mb-5">
-            <div class="flex items-start gap-3 pb-3 border-b border-[#2E323B]">
+          <div class="bg-neutral800 rounded-2xl p-4 space-y-3.5 mb-5">
+            <div class="flex items-start gap-3 pb-3.5 border-b border-neutral700">
               <svg class="w-5 h-5 text-primary500 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/>
                 <circle cx="12" cy="11" r="2"/>
               </svg>
               <div>
                 <p class="text-caption text-neutral400">Місце</p>
-                <p class="text-body-s font-semibold text-neutral100">Спорткомплекс</p>
+                <p id="details-place" class="text-body-s font-semibold text-neutral100">Спорткомплекс</p>
                 <p id="details-room" class="text-caption text-neutral400">Зал силової підготовки</p>
               </div>
             </div>
 
-            <div class="flex items-start gap-3 pb-3 border-b border-[#2E323B]">
+            <div class="flex items-start gap-3 pb-3.5 border-b border-neutral700">
               <svg class="w-5 h-5 text-primary500 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 20c1.5-4 14.5-4 16 0"/>
               </svg>
               <div>
                 <p class="text-caption text-neutral400">Тренер</p>
-                <p class="text-body-s font-semibold text-neutral100">Андрій Коваль</p>
+                <p id="details-coach" class="text-body-s font-semibold text-neutral100">Андрій Коваль</p>
               </div>
             </div>
 
@@ -364,54 +334,62 @@
 
           <div class="mb-4">
             <h3 class="text-caption font-semibold text-neutral100 mb-1">До тренування</h3>
-            <p class="text-caption text-neutral400 leading-relaxed">
+            <p id="details-note" class="text-caption text-neutral400 leading-relaxed">
               Візьми воду та змінне взуття. Зустрічаємося за 10 хвилин до початку.
             </p>
           </div>
 
-          <!-- Поле вводу причини відсутності (Default / Focus / Error) -->
-          <div id="absence-form" class="hidden bg-secondary800 border border-[#343840] rounded-2xl p-3.5 mb-4">
-            <label for="absence-reason" class="block text-caption font-medium text-neutral100 mb-1.5">Причина відсутності</label>
+          <div id="absence-form" class="hidden mb-4">
+            <label for="absence-reason" class="block text-caption text-neutral400 mb-1.5">Причина пропуску</label>
             <input
               id="absence-reason"
               type="text"
-              placeholder="Вкажіть причину (напр., Травма коліна)..."
+              placeholder="Наприклад: Травма коліна"
               oninput="clearReasonError()"
-              class="w-full bg-neutral900 border border-[#343840] focus:border-primary500 rounded-xl px-3 py-2.5 text-body-s text-neutral100 placeholder-neutral400 focus:outline-none transition"
+              class="w-full h-12 bg-neutral800 border-[1.5px] border-transparent focus:border-primary500 rounded-xl px-3.5 text-body-s text-neutral100 placeholder-neutral400 focus:outline-none transition"
             />
-            <p id="absence-error" class="hidden text-caption text-error mt-1.5">⚠ Мінімум 5 символів (опишіть причину для тренера)</p>
-            <div class="flex items-center justify-end gap-3 mt-3">
-              <button onclick="toggleAbsenceForm(false)" class="text-caption text-neutral400 px-2 py-1">Закрити</button>
-              <button onclick="submitAbsenceReason()" class="px-3.5 py-2 rounded-lg bg-error text-neutral100 text-caption font-semibold active:scale-95 transition">
-                Відправити причину
+            <p id="absence-error" class="hidden text-caption text-error500 mt-1.5">Мінімум 5 символів</p>
+            <div class="flex items-center justify-end gap-2 mt-3">
+              <button onclick="toggleAbsenceForm(false)" class="btn-ghost px-3 py-2 rounded-[10px] text-caption">Скасувати</button>
+              <button onclick="submitAbsenceReason()" class="px-4 py-2 rounded-[10px] bg-error500 text-neutral100 text-caption font-semibold active:scale-95 transition">
+                Відправити
               </button>
             </div>
           </div>
         </div>
 
-        <div class="pt-2">
-          <button id="btn-confirm-attendance" onclick="confirmAttendance()" class="btn-primary w-full py-4 rounded-xl text-body flex items-center justify-center gap-2">
+        <!-- Розділені дії (P3): Підтвердити / Скасувати запис / Повідомити про пропуск -->
+        <div class="pt-2 flex flex-col items-center gap-2">
+          <button id="btn-confirm-attendance" onclick="confirmAttendanceFromDetails()" class="btn-primary w-full h-12 rounded-xl text-body flex items-center justify-center gap-2">
             <span id="btn-confirm-text">✓ Буду</span>
           </button>
-          <button id="btn-decline-attendance" onclick="toggleAbsenceForm(true)" class="w-full py-3 mt-1 text-body-s text-neutral400 active:text-neutral100 transition text-center">
-            Не буду
+          <button id="btn-cancel-registration" onclick="cancelRegistrationDirectly()" class="hidden w-full h-11 rounded-xl border border-neutral700 bg-neutral800 text-body-s font-medium text-neutral100 hover:bg-neutral700 active:scale-[0.98] transition flex items-center justify-center">
+            Скасувати запис
+          </button>
+          <button id="btn-decline-attendance" onclick="toggleAbsenceForm(true)" class="btn-ghost w-full h-[42px] rounded-[10px] text-body-s flex items-center justify-center">
+            Повідомити про пропуск
           </button>
         </div>
       </section>
 
-      <!-- 4. ЕКРАН КОМАНДИ (TEAM ROSTER) -->
-      <section id="screen-team" class="screen screen-hidden-right px-4 pt-5 pb-24">
-        <h1 class="text-h2 text-neutral100 mb-4">Команда</h1>
-
-        <div class="flex items-center gap-2.5 bg-secondary800 border border-[#343840] focus-within:border-primary500 rounded-xl px-3.5 py-3 mb-4 transition">
-          <svg class="w-4 h-4 text-neutral400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
-          </svg>
-          <input id="team-search" oninput="filterPlayers()" type="text" placeholder="Пошук гравця" class="w-full bg-transparent text-body-s text-neutral100 placeholder-neutral400 focus:outline-none" />
+      <!-- 4. ЕКРАН КОМАНДИ (P4: виправлено імена гравців та додано тренера) -->
+      <section id="screen-team" class="screen screen-hidden-right px-4 pt-4 pb-24">
+        <div class="h-14 flex items-center mb-2">
+          <h1 class="text-[28px] leading-8 font-bold text-neutral100">Команда</h1>
         </div>
 
-        <div class="bg-secondary800 rounded-2xl p-3.5 flex items-center gap-3 mb-5">
-          <div class="w-10 h-10 rounded-xl bg-neutral900 text-primary500 flex items-center justify-center shrink-0">
+        <div class="mb-4">
+          <div class="h-12 flex items-center gap-2.5 bg-neutral800 border-[1.5px] border-transparent focus-within:border-primary500 rounded-xl px-3.5 transition">
+            <svg class="w-4 h-4 text-neutral400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+            </svg>
+            <input id="team-search" oninput="filterPlayers()" type="text" placeholder="Пошук гравця" class="w-full bg-transparent text-body-s text-neutral100 placeholder-neutral400 focus:outline-none" />
+          </div>
+          <p id="team-search-empty" class="hidden text-caption text-neutral400 mt-1.5">Гравців не знайдено</p>
+        </div>
+
+        <div class="py-2 flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-neutral800 border border-neutral700 text-primary500 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V4H7v8zM4 4h3v4a3 3 0 01-3-3V4zm16 0h-3v4a3 3 0 003-3V4z"/>
             </svg>
@@ -422,68 +400,85 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-between mb-2.5">
-          <span class="text-body-s font-semibold text-neutral100">Гравці</span>
+        <!-- Тренерський штаб -->
+        <div class="mb-4">
+          <span class="text-caption font-semibold uppercase tracking-wider text-neutral400">Тренер</span>
+          <div onclick="showToast('Андрій Коваль · Головний тренер', 'info')" class="mt-1.5 h-16 bg-neutral800/70 border border-neutral700/60 flex items-center justify-between cursor-pointer hover:bg-neutral800 px-3 rounded-xl transition">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-warning500/20 text-warning500 font-bold text-body-s flex items-center justify-center shrink-0">АК</div>
+              <div>
+                <p class="text-body-s font-semibold text-neutral100">Андрій Коваль</p>
+                <p class="text-caption text-neutral400">Головний тренер</p>
+              </div>
+            </div>
+            <span class="text-neutral400 text-lg">›</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-body font-semibold text-neutral100">Гравці</span>
           <span id="team-count" class="text-caption text-neutral400">4 гравці</span>
         </div>
 
-        <div id="players-list" class="divide-y divide-[#23262C]">
-          <div data-name="олександр розігруючий" onclick="showToast('Олександр · №7 · Готовий до гри', 'info')" class="py-3.5 flex items-center justify-between cursor-pointer active:bg-secondary800/60 px-2 rounded-xl transition">
+        <div id="players-list" class="divide-y divide-neutral700">
+          <div data-name="олександр розігруючий" onclick="showToast('Олександр · №7 · Розігруючий (Ви)', 'info')" class="h-16 flex items-center justify-between cursor-pointer hover:bg-neutral800 active:bg-neutral800 px-2 -mx-2 rounded-xl transition">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-primary500 text-neutral900 font-bold text-body-s flex items-center justify-center">ОА</div>
+              <div class="w-10 h-10 rounded-full bg-primary500 text-neutral900 font-bold text-body-s flex items-center justify-center shrink-0">ОА</div>
               <div>
                 <p class="text-body-s font-semibold text-neutral100">Олександр</p>
                 <p class="text-caption text-neutral400">Розігруючий</p>
               </div>
             </div>
-            <span class="text-neutral400">›</span>
+            <span class="text-neutral400 text-lg">›</span>
           </div>
 
-          <div data-name="максим лівий півсередній" onclick="showToast('Максим · №11 · Основний склад', 'info')" class="py-3.5 flex items-center justify-between cursor-pointer active:bg-secondary800/60 px-2 rounded-xl transition">
+          <div data-name="максим лівий півсередній" onclick="showToast('Максим · №11 · Лівий півсередній', 'info')" class="h-16 flex items-center justify-between cursor-pointer hover:bg-neutral800 active:bg-neutral800 px-2 -mx-2 rounded-xl transition">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-secondary800 border border-[#343840] text-neutral100 font-semibold text-body-s flex items-center justify-center">МК</div>
+              <div class="w-10 h-10 rounded-full bg-neutral800 border border-neutral700 text-neutral100 font-semibold text-body-s flex items-center justify-center shrink-0">МК</div>
               <div>
                 <p class="text-body-s font-semibold text-neutral100">Максим</p>
                 <p class="text-caption text-neutral400">Лівий півсередній</p>
               </div>
             </div>
-            <span class="text-neutral400">›</span>
+            <span class="text-neutral400 text-lg">›</span>
           </div>
 
-          <div data-name="артем лінійний" onclick="showToast('Артем · №19 · Основний склад', 'info')" class="py-3.5 flex items-center justify-between cursor-pointer active:bg-secondary800/60 px-2 rounded-xl transition">
+          <div data-name="артем лінійний" onclick="showToast('Артем · №19 · Лінійний', 'info')" class="h-16 flex items-center justify-between cursor-pointer hover:bg-neutral800 active:bg-neutral800 px-2 -mx-2 rounded-xl transition">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-secondary800 border border-[#343840] text-neutral100 font-semibold text-body-s flex items-center justify-center">АК</div>
+              <div class="w-10 h-10 rounded-full bg-neutral800 border border-neutral700 text-neutral100 font-semibold text-body-s flex items-center justify-center shrink-0">АЛ</div>
               <div>
                 <p class="text-body-s font-semibold text-neutral100">Артем</p>
                 <p class="text-caption text-neutral400">Лінійний</p>
               </div>
             </div>
-            <span class="text-neutral400">›</span>
+            <span class="text-neutral400 text-lg">›</span>
           </div>
 
-          <div data-name="дмитро воротар" onclick="showToast('Дмитро · №1 · Воротар', 'info')" class="py-3.5 flex items-center justify-between cursor-pointer active:bg-secondary800/60 px-2 rounded-xl transition">
+          <div data-name="дмитро воротар" onclick="showToast('Дмитро · №1 · Воротар', 'info')" class="h-16 flex items-center justify-between cursor-pointer hover:bg-neutral800 active:bg-neutral800 px-2 -mx-2 rounded-xl transition">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-secondary800 border border-[#343840] text-neutral100 font-semibold text-body-s flex items-center justify-center">ДВ</div>
+              <div class="w-10 h-10 rounded-full bg-neutral800 border border-neutral700 text-neutral100 font-semibold text-body-s flex items-center justify-center shrink-0">ДВ</div>
               <div>
                 <p class="text-body-s font-semibold text-neutral100">Дмитро</p>
                 <p class="text-caption text-neutral400">Воротар</p>
               </div>
             </div>
-            <span class="text-neutral400">›</span>
+            <span class="text-neutral400 text-lg">›</span>
           </div>
         </div>
       </section>
 
-      <!-- 5. ЕКРАН ПРОФІЛЮ (PROFILE) -->
-      <section id="screen-profile" class="screen screen-hidden-right px-4 pt-5 pb-24">
-        <h1 class="text-h2 text-neutral100 mb-5">Профіль</h1>
+      <!-- 5. ЕКРАН ПРОФІЛЮ -->
+      <section id="screen-profile" class="screen screen-hidden-right px-4 pt-4 pb-24">
+        <div class="h-14 flex items-center mb-3">
+          <h1 class="text-[28px] leading-8 font-bold text-neutral100">Профіль</h1>
+        </div>
 
         <div class="flex flex-col items-center text-center mb-6">
           <div class="w-20 h-20 rounded-full bg-primary500 text-neutral900 text-h2 flex items-center justify-center mb-3 shadow-lg shadow-primary500/20">
             ОА
           </div>
           <h2 class="text-h3 text-neutral100">Олександр</h2>
-          <p class="text-caption text-neutral400 mt-0.5">ГК Хмельницький · Розігруючий</p>
+          <p class="text-caption text-neutral400 mt-0.5">ГК Хмельницький</p>
         </div>
 
         <div class="flex items-center justify-between mb-2.5">
@@ -492,18 +487,18 @@
         </div>
 
         <div class="grid grid-cols-2 gap-3 mb-6">
-          <div class="bg-secondary800 rounded-2xl p-4">
+          <div class="bg-neutral800 rounded-2xl p-4">
             <p class="text-caption text-neutral400">Відвідано:</p>
             <p id="stat-attended" class="text-h2 text-primary500 mt-1">12</p>
           </div>
-          <div class="bg-secondary800 rounded-2xl p-4">
+          <div class="bg-neutral800 rounded-2xl p-4">
             <p class="text-caption text-neutral400">Пропущено:</p>
             <p id="stat-missed" class="text-h2 text-neutral100 mt-1">2</p>
           </div>
         </div>
 
-        <div class="bg-secondary800 rounded-2xl divide-y divide-[#2E323B] overflow-hidden">
-          <button onclick="showToast('Push-сповіщення за 1 год до тренування увімкнено', 'info')" class="w-full px-4 py-4 flex items-center justify-between text-body-s text-neutral100 active:bg-[#2A2E36] transition">
+        <div class="bg-neutral800 rounded-2xl divide-y divide-neutral700 overflow-hidden">
+          <button onclick="showToast('Push-сповіщення за 1 год до тренування увімкнено', 'info')" class="w-full px-4 py-4 flex items-center justify-between text-body-s text-neutral100 hover:bg-neutral700/50 active:bg-neutral700 transition">
             <span class="flex items-center gap-3">
               <svg class="w-5 h-5 text-neutral400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-5-5.9V4a1 1 0 10-2 0v1.1A6 6 0 006 11v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z"/>
@@ -513,18 +508,18 @@
             <span class="text-neutral400">›</span>
           </button>
 
-          <button onclick="showToast('Темна тема активна за замовчуванням', 'info')" class="w-full px-4 py-4 flex items-center justify-between text-body-s text-neutral100 active:bg-[#2A2E36] transition">
+          <button onclick="showToast('Темна тема активна за замовчуванням', 'info')" class="w-full px-4 py-4 flex items-center justify-between text-body-s text-neutral100 hover:bg-neutral700/50 active:bg-neutral700 transition">
             <span class="flex items-center gap-3">
               <svg class="w-5 h-5 text-neutral400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="3"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l-.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06-.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
               </svg>
               Налаштування
             </span>
             <span class="text-neutral400">›</span>
           </button>
 
-          <button onclick="logout()" class="w-full px-4 py-4 flex items-center gap-3 text-body-s font-medium text-error active:bg-[#2A2E36] transition">
+          <button onclick="logout()" class="w-full px-4 py-4 flex items-center gap-3 text-body-s font-medium text-error500 hover:bg-neutral700/50 active:bg-neutral700 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1"/>
             </svg>
@@ -535,13 +530,12 @@
 
     </div>
 
-    <!-- Нативний нижній Tab Bar з урахуванням Safe Area смартфона -->
-    <nav id="bottom-nav" class="hidden bg-neutral900/95 backdrop-blur border-t border-[#23262C] px-6 pt-2.5 pb-4 items-center justify-around z-20 shrink-0">
+    <nav id="bottom-nav" class="hidden h-16 bg-neutral900 border-t border-neutral700 px-6 items-center justify-around z-20 shrink-0">
       <button onclick="switchTab('schedule')" id="tab-schedule" class="flex flex-col items-center gap-1 text-primary500 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <rect x="3" y="4" width="18" height="18" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/>
         </svg>
-        <span class="text-[11px] font-medium">Розклад</span>
+        <span class="text-caption font-medium">Розклад</span>
       </button>
 
       <button onclick="switchTab('team')" id="tab-team" class="flex flex-col items-center gap-1 text-neutral400 transition">
@@ -549,22 +543,106 @@
           <circle cx="9" cy="8" r="3.5"/><path stroke-linecap="round" d="M2.5 19c1.2-3.2 11.8-3.2 13 0"/>
           <circle cx="17" cy="9" r="2.5"/><path stroke-linecap="round" d="M15.5 19c.8-2.2 5.2-2.2 6 0"/>
         </svg>
-        <span class="text-[11px] font-medium">Команда</span>
+        <span class="text-caption font-medium">Команда</span>
       </button>
 
       <button onclick="switchTab('profile')" id="tab-profile" class="flex flex-col items-center gap-1 text-neutral400 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 20c1.5-4 14.5-4 16 0"/>
         </svg>
-        <span class="text-[11px] font-medium">Профіль</span>
+        <span class="text-caption font-medium">Профіль</span>
       </button>
     </nav>
 
   </main>
 
   <script>
+    const BASE_ATTENDED = 12;
+    const BASE_MISSED = 2;
+
+    const dayTitles = {
+      19: 'Понеділок, 19 жовтня',
+      20: 'Вівторок, 20 жовтня',
+      21: 'Середа, 21 жовтня',
+      22: 'Четвер, 22 жовтня',
+      23: 'Пʼятниця, 23 жовтня',
+      24: 'Субота, 24 жовтня',
+      25: 'Неділя, 25 жовтня'
+    };
+
+    const trainingData = {
+      19: [
+        {
+          id: '19-1',
+          time: '19:00',
+          fullTime: '19:00 - 20:30',
+          tag: 'КОМАНДНЕ ТРЕНУВАННЯ',
+          title: 'Силова підготовка',
+          detailsTitle: 'Силова підготовка',
+          place: 'Спорткомплекс',
+          room: 'Зал силової підготовки',
+          coach: 'Андрій Коваль',
+          baseParticipants: 14,
+          status: 'pending',
+          reason: ''
+        },
+        {
+          id: '19-2',
+          time: '20:30',
+          fullTime: '20:30 - 22:00',
+          tag: 'ВЕЧІРНЄ ТРЕНУВАННЯ',
+          title: 'Техніка та тактика',
+          detailsTitle: 'Техніка та тактика',
+          place: 'Спорткомплекс',
+          room: 'Ігровий зал №1',
+          coach: 'Андрій Коваль',
+          baseParticipants: 15,
+          status: 'pending',
+          reason: ''
+        }
+      ],
+      20: [],
+      21: [
+        {
+          id: '21-1',
+          time: '18:00',
+          fullTime: '18:00 - 19:30',
+          tag: 'КОМАНДНЕ ТРЕНУВАННЯ',
+          title: 'Швидкісні переходи',
+          detailsTitle: 'Швидкісні переходи',
+          place: 'Спорткомплекс',
+          room: 'Ігровий зал №1',
+          coach: 'Андрій Коваль',
+          baseParticipants: 16,
+          status: 'pending',
+          reason: ''
+        }
+      ],
+      22: [],
+      23: [
+        {
+          id: '23-1',
+          time: '19:00',
+          fullTime: '19:00 - 20:30',
+          tag: 'ВЕЧІРНЄ ТРЕНУВАННЯ',
+          title: 'Передігрове тренування',
+          detailsTitle: 'Передігрове тренування',
+          place: 'Спорткомплекс',
+          room: 'Головна арена',
+          coach: 'Андрій Коваль',
+          baseParticipants: 17,
+          status: 'pending',
+          reason: ''
+        }
+      ],
+      24: [],
+      25: []
+    };
+
     let currentScreen = 'login';
-    let isConfirmed = false;
+    let currentDay = 19;
+    let currentEventId = '19-1';
+    let lastUndoState = null;
     let toastTimer = null;
     const screens = ['login', 'schedule', 'details', 'team', 'profile'];
 
@@ -572,15 +650,40 @@
       if (navigator.vibrate) navigator.vibrate(ms);
     }
 
+    function findEventById(eventId) {
+      for (const day in trainingData) {
+        const ev = trainingData[day].find(item => item.id === eventId);
+        if (ev) return { event: ev, day: Number(day) };
+      }
+      return null;
+    }
+
+    function recalculateStats() {
+      let confirmedCount = 0;
+      let declinedCount = 0;
+      for (const day in trainingData) {
+        trainingData[day].forEach(ev => {
+          if (ev.status === 'confirmed') confirmedCount++;
+          if (ev.status === 'declined') declinedCount++;
+        });
+      }
+      document.getElementById('stat-attended').textContent = String(BASE_ATTENDED + confirmedCount);
+      document.getElementById('stat-missed').textContent = String(BASE_MISSED + declinedCount);
+    }
+
     function showScreen(target, direction = 'forward') {
       haptic(10);
       screens.forEach(name => {
         const el = document.getElementById(`screen-${name}`);
         if (name === target) {
-          el.className = 'screen screen-active px-4 ' + (name === 'login' ? 'pt-8 pb-8 flex flex-col justify-between' : name === 'details' ? 'pt-5 pb-8 flex flex-col justify-between' : 'pt-5 pb-24');
+          el.className = 'screen screen-active px-4 ' + (
+            name === 'login' ? 'pt-8 pb-8 flex flex-col justify-between' :
+            name === 'details' ? 'pt-4 pb-8 flex flex-col justify-between' :
+            'pt-4 pb-24'
+          );
         } else {
           const hideClass = direction === 'forward' ? 'screen-hidden-left' : 'screen-hidden-right';
-          el.className = `screen ${hideClass} px-4 pt-5 pb-24`;
+          el.className = `screen ${hideClass} px-4 pt-4 pb-24`;
         }
       });
 
@@ -605,27 +708,46 @@
       });
     }
 
-    function switchTab(tabName) {
-      showScreen(tabName, 'forward');
+    function switchTab(tabName) { showScreen(tabName, 'forward'); }
+
+    function togglePasswordVisibility() {
+      const passInput = document.getElementById('login-password');
+      passInput.type = passInput.type === 'password' ? 'text' : 'password';
+    }
+
+    function clearLoginError() {
+      document.getElementById('login-email-box').classList.remove('border-error500');
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('login-pass-box').classList.remove('border-error500');
+      document.getElementById('login-pass-error').classList.add('hidden');
     }
 
     function handleLogin() {
       const emailInput = document.getElementById('login-email');
       const emailBox = document.getElementById('login-email-box');
       const errorText = document.getElementById('login-error');
+      const passInput = document.getElementById('login-password');
+      const passBox = document.getElementById('login-pass-box');
+      const passError = document.getElementById('login-pass-error');
       const btnText = document.getElementById('btn-login-text');
 
-      if (!emailInput.value.includes('@')) {
+      if (!emailInput.value.includes('@') || !emailInput.value.includes('.')) {
         haptic([30, 40, 30]);
-        emailBox.classList.add('border-error', 'animate-shake');
+        emailBox.classList.add('border-error500', 'animate-shake');
         errorText.classList.remove('hidden');
         setTimeout(() => emailBox.classList.remove('animate-shake'), 300);
         return;
       }
 
-      emailBox.classList.remove('border-error');
-      errorText.classList.add('hidden');
+      if (passInput.value.trim().length < 4) {
+        haptic([30, 40, 30]);
+        passBox.classList.add('border-error500', 'animate-shake');
+        passError.classList.remove('hidden');
+        setTimeout(() => passBox.classList.remove('animate-shake'), 300);
+        return;
+      }
 
+      clearLoginError();
       btnText.innerHTML = `
         <svg class="w-5 h-5 animate-spin inline mr-1.5" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
@@ -636,107 +758,236 @@
 
       setTimeout(() => {
         btnText.textContent = 'Увійти';
+        renderScheduleDay(currentDay);
         showScreen('schedule', 'forward');
         showToast('Вітаємо в TeamSync, Олександре!', 'success');
-      }, 400);
+      }, 350);
     }
 
-    function selectDay(day, title, hasEvents) {
+    function selectDay(day) {
       haptic(8);
+      currentDay = day;
+      renderScheduleDay(day);
+    }
+
+    function renderScheduleDay(day) {
       document.querySelectorAll('.day-chip').forEach(chip => {
-        const isSelected = Number(chip.dataset.day) === day;
+        const chipDay = Number(chip.dataset.day);
+        const isSelected = chipDay === day;
         chip.className = isSelected
-          ? 'day-chip py-2.5 rounded-xl bg-primary500 text-neutral900 flex flex-col items-center justify-center font-semibold transition'
-          : 'day-chip py-2.5 rounded-xl bg-secondary800 text-neutral100 flex flex-col items-center justify-center transition';
+          ? 'day-chip h-16 rounded-xl bg-primary500 text-neutral900 flex flex-col items-center justify-center font-semibold'
+          : 'day-chip day-chip-default h-16 rounded-xl flex flex-col items-center justify-center';
+        const labelSpan = chip.querySelector('span:first-child');
+        if (labelSpan) {
+          labelSpan.className = isSelected ? 'text-caption font-medium text-neutral900' : 'text-caption text-neutral400';
+        }
       });
 
-      document.getElementById('schedule-day-title').textContent = title;
-      const cards = document.getElementById('schedule-cards');
-      const empty = document.getElementById('schedule-empty');
-      const count = document.getElementById('schedule-events-count');
+      document.getElementById('schedule-day-title').textContent = dayTitles[day];
+      const events = trainingData[day] || [];
+      const cardsContainer = document.getElementById('schedule-cards');
+      const emptyState = document.getElementById('schedule-empty');
+      const countEl = document.getElementById('schedule-events-count');
 
-      if (hasEvents) {
-        cards.classList.remove('hidden');
-        empty.classList.add('hidden');
-        count.textContent = '2 події';
-      } else {
-        cards.classList.add('hidden');
-        empty.classList.remove('hidden');
-        count.textContent = 'Немає подій';
+      if (events.length === 0) {
+        cardsContainer.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        countEl.textContent = '0 подій';
+        return;
       }
+
+      cardsContainer.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+      countEl.textContent = events.length === 1 ? '1 подія' : `${events.length} події`;
+
+      cardsContainer.innerHTML = events.map(ev => {
+        const isConfirmed = ev.status === 'confirmed';
+        const isDeclined = ev.status === 'declined';
+        const cardBorder = isConfirmed ? 'border border-success500' : isDeclined ? 'border border-error500/50' : 'border border-transparent';
+
+        let actionButtonHtml = '';
+        if (isConfirmed) {
+          actionButtonHtml = `
+            <button onclick="event.stopPropagation(); quickToggleConfirm('${ev.id}')" class="btn-confirmed min-w-[124px] h-[42px] px-3.5 rounded-[10px] text-caption font-semibold flex items-center justify-center gap-1">
+              <span>✓ Записаний</span>
+            </button>
+          `;
+        } else if (isDeclined) {
+          actionButtonHtml = `
+            <button onclick="event.stopPropagation(); openTrainingDetails('${ev.id}')" class="min-w-[104px] h-[42px] px-3.5 rounded-[10px] bg-error500/20 text-error500 text-caption font-semibold flex items-center justify-center">
+              <span>Пропуск</span>
+            </button>
+          `;
+        } else {
+          actionButtonHtml = `
+            <button onclick="event.stopPropagation(); quickToggleConfirm('${ev.id}')" class="btn-primary min-w-[104px] h-[42px] px-4 rounded-[10px] text-caption font-semibold flex items-center justify-center gap-1">
+              <span>✓ Буду</span>
+            </button>
+          `;
+        }
+
+        return `
+          <div onclick="openTrainingDetails('${ev.id}')" class="bg-neutral800 ${cardBorder} rounded-2xl p-4 active:scale-[0.99] transition cursor-pointer">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-h3 text-neutral100">${ev.time}</span>
+              <span class="text-[11px] font-medium uppercase tracking-[1px] text-neutral400">${ev.tag}</span>
+            </div>
+            <h3 class="text-h3 text-neutral100 mb-3">${ev.title}</h3>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5 text-caption text-neutral400">
+                <svg class="w-4 h-4 text-neutral400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/>
+                  <circle cx="12" cy="11" r="2"/>
+                </svg>
+                <span>${ev.place}</span>
+              </div>
+              ${actionButtonHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function openTrainingDetails(title, time, room) {
-      document.getElementById('details-title').textContent = title;
-      document.getElementById('details-time').textContent = time;
-      document.getElementById('details-room').textContent = room;
+    function quickToggleConfirm(eventId) {
+      const found = findEventById(eventId);
+      if (!found) return;
+      const { event: ev, day } = found;
+
+      lastUndoState = { eventId: ev.id, prevStatus: ev.status, prevReason: ev.reason };
+
+      if (ev.status === 'confirmed') {
+        openTrainingDetails(eventId);
+        return;
+      }
+
+      haptic(20);
+      ev.status = 'confirmed';
+      ev.reason = '';
+      recalculateStats();
+      renderScheduleDay(day);
+      showToast('Присутність підтверджено', 'success', true);
+    }
+
+    function openTrainingDetails(eventId) {
+      const found = findEventById(eventId);
+      if (!found) return;
+      currentEventId = eventId;
+      toggleAbsenceForm(false);
+      renderDetailsScreen();
       showScreen('details', 'forward');
     }
 
+    function renderDetailsScreen() {
+      const found = findEventById(currentEventId);
+      if (!found) return;
+      const { event: ev, day } = found;
+
+      document.getElementById('details-date-tag').textContent = dayTitles[day].toUpperCase();
+      document.getElementById('details-title').textContent = ev.detailsTitle || ev.title;
+      document.getElementById('details-time').textContent = ev.fullTime;
+      document.getElementById('details-place').textContent = ev.place;
+      document.getElementById('details-room').textContent = ev.room;
+      document.getElementById('details-coach').textContent = ev.coach;
+
+      const currentParticipants = ev.status === 'confirmed' ? ev.baseParticipants + 1 : ev.baseParticipants;
+      document.getElementById('participants-count').textContent = String(currentParticipants);
+
+      const pill = document.getElementById('attendance-pill');
+      const btnConfirm = document.getElementById('btn-confirm-attendance');
+      const btnConfirmText = document.getElementById('btn-confirm-text');
+      const btnCancelReg = document.getElementById('btn-cancel-registration');
+
+      if (ev.status === 'confirmed') {
+        pill.textContent = 'Підтверджено';
+        pill.className = 'px-2.5 py-1 rounded-lg bg-success500/20 text-caption text-success500 font-semibold';
+        btnConfirm.className = 'btn-confirmed w-full h-12 rounded-xl text-body flex items-center justify-center gap-2';
+        btnConfirmText.textContent = '✓ Ви записані на тренування';
+        btnCancelReg.classList.remove('hidden');
+      } else if (ev.status === 'declined') {
+        pill.textContent = 'Пропуск: ' + ev.reason;
+        pill.className = 'px-2.5 py-1 rounded-lg bg-error500/20 text-caption text-error500 font-semibold';
+        btnConfirm.className = 'btn-primary w-full h-12 rounded-xl text-body flex items-center justify-center gap-2';
+        btnConfirmText.textContent = '✓ Буду';
+        btnCancelReg.classList.add('hidden');
+      } else {
+        pill.textContent = 'Очікує відповіді';
+        pill.className = 'px-2.5 py-1 rounded-lg bg-neutral900 text-caption text-neutral400';
+        btnConfirm.className = 'btn-primary w-full h-12 rounded-xl text-body flex items-center justify-center gap-2';
+        btnConfirmText.textContent = '✓ Буду';
+        btnCancelReg.classList.add('hidden');
+      }
+    }
+
     function navigateBackToSchedule() {
+      renderScheduleDay(currentDay);
       showScreen('schedule', 'back');
     }
 
-    function confirmAttendance() {
-      if (isConfirmed) return;
-      haptic(20);
-      const btn = document.getElementById('btn-confirm-attendance');
-      const btnText = document.getElementById('btn-confirm-text');
+    function confirmAttendanceFromDetails() {
+      const found = findEventById(currentEventId);
+      if (!found) return;
+      const { event: ev, day } = found;
 
+      if (ev.status === 'confirmed') return;
+      haptic(20);
+
+      lastUndoState = { eventId: ev.id, prevStatus: ev.status, prevReason: ev.reason };
       toggleAbsenceForm(false);
 
-      btnText.innerHTML = `
-        <svg class="w-5 h-5 animate-spin inline mr-1.5" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
-          <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
-        </svg>
-        Обробка...
-      `;
+      const btnText = document.getElementById('btn-confirm-text');
+      btnText.textContent = 'Обробка...';
 
       setTimeout(() => {
-        isConfirmed = true;
-        btn.className = 'w-full py-4 rounded-xl text-body font-semibold flex items-center justify-center gap-2 bg-success text-neutral900 transition';
-        btnText.textContent = '✓ Ви записані на тренування';
-
-        document.getElementById('participants-count').textContent = '15';
-        const pill = document.getElementById('attendance-pill');
-        pill.textContent = 'Підтверджено';
-        pill.className = 'px-2.5 py-1 rounded-lg bg-success/20 text-caption text-success font-semibold';
-
-        document.getElementById('card-1-btn').innerHTML = '<span>✓ Записаний</span>';
-        document.getElementById('card-1-btn').className = 'px-4 py-2 rounded-xl text-caption font-semibold bg-success text-neutral900';
-        document.getElementById('stat-attended').textContent = '13';
-
+        ev.status = 'confirmed';
+        ev.reason = '';
+        recalculateStats();
+        renderDetailsScreen();
+        renderScheduleDay(day);
         showToast('Присутність підтверджено', 'success', true);
-      }, 450);
+      }, 250);
     }
 
-    function undoAttendance() {
+    function cancelRegistrationDirectly() {
+      const found = findEventById(currentEventId);
+      if (!found) return;
+      const { event: ev, day } = found;
+
       haptic(15);
-      isConfirmed = false;
-      const btn = document.getElementById('btn-confirm-attendance');
-      const btnText = document.getElementById('btn-confirm-text');
+      ev.status = 'pending';
+      ev.reason = '';
+      lastUndoState = null;
 
-      btn.className = 'btn-primary w-full py-4 rounded-xl text-body flex items-center justify-center gap-2';
-      btnText.textContent = '✓ Буду';
+      recalculateStats();
+      renderDetailsScreen();
+      renderScheduleDay(day);
+      showToast('Запис скасовано', 'info', false);
+    }
 
-      document.getElementById('participants-count').textContent = '14';
-      const pill = document.getElementById('attendance-pill');
-      pill.textContent = 'Очікує відповіді';
-      pill.className = 'px-2.5 py-1 rounded-lg bg-neutral900 text-caption text-neutral400';
+    function undoLastAction() {
+      if (!lastUndoState) return;
+      haptic(15);
+      const found = findEventById(lastUndoState.eventId);
+      if (!found) return;
+      const { event: ev, day } = found;
 
-      document.getElementById('card-1-btn').innerHTML = '<span>✓ Буду</span>';
-      document.getElementById('card-1-btn').className = 'btn-primary px-4 py-2 rounded-xl text-caption font-semibold flex items-center gap-1';
-      document.getElementById('stat-attended').textContent = '12';
+      ev.status = lastUndoState.prevStatus;
+      ev.reason = lastUndoState.prevReason;
+      lastUndoState = null;
 
+      recalculateStats();
+      renderScheduleDay(day);
+      if (currentScreen === 'details') {
+        renderDetailsScreen();
+      }
       showToast('Запис скасовано', 'info', false);
     }
 
     function toggleAbsenceForm(show) {
       const form = document.getElementById('absence-form');
+      const input = document.getElementById('absence-reason');
       if (show) {
         form.classList.remove('hidden');
-        document.getElementById('absence-reason').focus();
+        input.focus();
       } else {
         form.classList.add('hidden');
         clearReasonError();
@@ -746,7 +997,7 @@
     function clearReasonError() {
       const input = document.getElementById('absence-reason');
       const err = document.getElementById('absence-error');
-      input.classList.remove('border-error');
+      input.classList.remove('border-error500');
       err.classList.add('hidden');
     }
 
@@ -757,32 +1008,34 @@
 
       if (val.length < 5) {
         haptic([30, 40, 30]);
-        input.classList.add('border-error', 'animate-shake');
+        input.classList.add('border-error500', 'animate-shake');
         err.classList.remove('hidden');
         setTimeout(() => input.classList.remove('animate-shake'), 300);
         return;
       }
 
-      isConfirmed = false;
+      const found = findEventById(currentEventId);
+      if (!found) return;
+      const { event: ev, day } = found;
+
+      lastUndoState = { eventId: ev.id, prevStatus: ev.status, prevReason: ev.reason };
+      ev.status = 'declined';
+      ev.reason = val;
+      input.value = '';
       toggleAbsenceForm(false);
 
-      const pill = document.getElementById('attendance-pill');
-      pill.textContent = 'Пропуск: ' + val;
-      pill.className = 'px-2.5 py-1 rounded-lg bg-error/20 text-caption text-error font-semibold';
-
-      const btn = document.getElementById('btn-confirm-attendance');
-      const btnText = document.getElementById('btn-confirm-text');
-      btn.className = 'btn-primary w-full py-4 rounded-xl text-body flex items-center justify-center gap-2';
-      btnText.textContent = 'Змінити на «Буду»';
-
-      document.getElementById('stat-missed').textContent = '3';
-      showToast('Тренера повідомлено про відсутність', 'error', false);
+      recalculateStats();
+      renderDetailsScreen();
+      renderScheduleDay(day);
+      showToast('Тренера повідомлено про відсутність', 'error', true);
     }
 
     function filterPlayers() {
       const q = document.getElementById('team-search').value.toLowerCase().trim();
       const rows = document.querySelectorAll('#players-list > div');
+      const emptyMsg = document.getElementById('team-search-empty');
       let visible = 0;
+
       rows.forEach(row => {
         if (row.dataset.name.includes(q)) {
           row.classList.remove('hidden');
@@ -791,7 +1044,10 @@
           row.classList.add('hidden');
         }
       });
+
       document.getElementById('team-count').textContent = `${visible} гравці`;
+      if (visible === 0) emptyMsg.classList.remove('hidden');
+      else emptyMsg.classList.add('hidden');
     }
 
     function logout() {
@@ -806,13 +1062,14 @@
       const action = document.getElementById('toast-action');
 
       text.textContent = message;
-      dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (type === 'error' ? 'bg-error' : type === 'info' ? 'bg-primary500' : 'bg-success');
+      dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
+        type === 'error' ? 'bg-error500' :
+        type === 'info' ? 'bg-primary500' :
+        'bg-success500'
+      );
 
-      if (withUndo) {
-        action.classList.remove('hidden');
-      } else {
-        action.classList.add('hidden');
-      }
+      if (withUndo) action.classList.remove('hidden');
+      else action.classList.add('hidden');
 
       toast.classList.remove('-translate-y-24', 'opacity-0', 'pointer-events-none');
       toast.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
@@ -821,8 +1078,10 @@
       toastTimer = setTimeout(() => {
         toast.classList.add('-translate-y-24', 'opacity-0', 'pointer-events-none');
         toast.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
-      }, 4000);
+      }, 6000);
     }
+
+    renderScheduleDay(19);
   </script>
 </body>
 </html>
